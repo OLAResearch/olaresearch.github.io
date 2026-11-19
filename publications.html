@@ -51,7 +51,7 @@
     }
     .search-input:focus {
       border-color: var(--accent-earth);
-      box-shadow: 0 10px 20px rgba(179, 147, 113, 0.05);
+      box-shadow: 0 10px 20px color-mix(in srgb, var(--accent-earth) 5%, transparent);
     }
     .search-icon {
       position: absolute;
@@ -89,7 +89,7 @@
     .filter-pill.active {
       background-color: var(--accent-earth);
       border-color: var(--accent-earth);
-      color: var(--surface-color);
+      color: var(--on-accent);
     }
     .year-group {
       margin-bottom: 4rem;
@@ -165,7 +165,7 @@
     .authors-toggle:hover {
       border-color: var(--accent-earth);
       color: var(--accent-earth);
-      background-color: rgba(179, 147, 113, 0.03);
+      background-color: color-mix(in srgb, var(--accent-earth) 3%, transparent);
     }
     .publication-venue {
       font-size: 0.9rem;
@@ -203,11 +203,11 @@
     .action-btn:hover {
       border-color: var(--accent-earth);
       color: var(--accent-earth);
-      background-color: rgba(179, 147, 113, 0.03);
+      background-color: color-mix(in srgb, var(--accent-earth) 3%, transparent);
     }
     .bibtex-toggle-btn.active {
       background-color: var(--accent-earth);
-      color: var(--surface-color);
+      color: var(--on-accent);
       border-color: var(--accent-earth);
     }
     .bibtex-box {
