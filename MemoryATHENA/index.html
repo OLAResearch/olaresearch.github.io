@@ -4,16 +4,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="description"
-    content="MemoryATHENA: adaptive routing over direct Engram retrieval and generated memory pathways.">
+    content="MemoryAthena: adaptive routing over direct Engram retrieval and generated memory pathways.">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta property="og:title" content="MemoryATHENA: Adaptive Routing over Latent and Generated Memories">
+  <meta property="og:title" content="MemoryAthena: Adaptive Routing over Latent and Generated Memories">
   <meta property="og:description"
     content="A reader-first memory interface that selectively admits generated memory around a direct Engram reference pathway.">
   <meta property="og:image" content="https://github.com/OLAResearch/ATHENA/raw/main/overview.png">
   <meta property="og:url" content="https://github.com/OLAResearch/ATHENA">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="OLA Research">
-  <title>MemoryATHENA: Adaptive Routing over Latent and Generated Memories</title>
+  <title>MemoryAthena: Adaptive Routing over Latent and Generated Memories</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Castoro:ital@0;1&family=Inter:wght@300;400;500;600&display=swap"
@@ -112,7 +112,7 @@
   </nav>
 
   <header class="paper-hero">
-    <h1 class="title is-1 paper-title-small">MemoryATHENA: Adaptive Routing over Latent and Generated Memories</h1>
+    <h1 class="title is-1 paper-title-small">MemoryAthena: Adaptive Routing over Latent and Generated Memories</h1>
 
     <div class="paper-meta">
       <div class="meta-item"><span class="meta-label">Authors</span><span class="meta-value">Mingyuan Li, Guangsheng Yu, Juyuan Zhang, Xu Wang, Zhibo Man, Haonan Zhang, Shaoxiong Ji</span></div>
@@ -144,14 +144,14 @@
     </section>
 
     <figure class="figure-frame">
-      <img src="./overview.png" alt="MemoryATHENA overview showing prior memory decomposition, three memory pathways, the E-anchored router, and training and inference">
-      <figcaption><strong>Figure 1:</strong> Overview of MemoryATHENA. Direct Engram retrieval (E) remains the reference pathway while generated-memory candidates (GE and GH) are admitted conditionally by an E-anchored router. [<a href="./overview.pdf" target="_blank" rel="noopener">Download vector graphics</a>]</figcaption>
+      <img src="./overview.png" alt="MemoryAthena overview showing prior memory decomposition, three memory pathways, the E-anchored router, and training and inference">
+      <figcaption><strong>Figure 1:</strong> Overview of MemoryAthena. Direct Engram retrieval (E) remains the reference pathway while generated-memory candidates (GE and GH) are admitted conditionally by an E-anchored router. [<a href="./overview.pdf" target="_blank" rel="noopener">Download vector graphics</a>]</figcaption>
     </figure>
 
     <section id="method">
       <p class="section-label">Methods</p>
       <h2>Direct and generated memory pathways</h2>
-      <p>MemoryATHENA keeps direct Engram retrieval as the reference while adding two generated-memory pathways. The generators construct target-side memory proposals from different causal sources, and the router learns when either proposal should modify the E pathway.</p>
+      <p>MemoryAthena keeps direct Engram retrieval as the reference while adding two generated-memory pathways. The generators construct target-side memory proposals from different causal sources, and the router learns when either proposal should modify the E pathway.</p>
 
       <div class="pathway-strip">
         <article class="pathway-card"><span class="pathway-code">E</span><h3>Direct Engram retrieval</h3><p>The stable reference pathway. Retrieved memory is projected into the target backbone without requiring a generated candidate.</p></article>

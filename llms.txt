@@ -15,9 +15,6 @@ Omni Language AI Research (OLAResearch) develops scalable and multimodal AI syst
 
 Full list: https://www.olaresearch.org/projects/
 
-### [FINe-Health Foundry](https://www.olaresearch.org/projects/fine-health-foundry.html)
-Developing a nationwide, versatile foundation health model using Finland's national health databases for clinical decision support, individual disease prevention, and policy simulations. In collaboration with ELLIS Institute Finland, Aalto University, University of Helsinki, and University of Turku.
-
 ### [AI for Health](https://www.olaresearch.org/projects/ai4health.html)
 Developing next-generation AI systems for pathology, treatment optimization, and automated clinical decision-making.
 
@@ -25,10 +22,26 @@ Developing next-generation AI systems for pathology, treatment optimization, and
 Advancing automated mental health analysis through domain-specific LLMs, emotional analysis, and resource-driven modeling.
 
 ### [Mnemosyne: Memory for LLMs and Agents](https://www.olaresearch.org/projects/mnemosyne.html)
-Two parts: Anamnesis, native model memory (portable, frozen memory reused across models via target-side readers, and adaptive routing between retrieved and generated memories; see XMemTransfer and MemoryATHENA), and Memory Palace, memory mechanisms for LLM agents.
+Two parts: Anamnesis, native model memory (portable, frozen memory reused across models via target-side readers, and adaptive routing between retrieved and generated memories; see XMemTransfer and MemoryAthena), and Memory Palace, memory mechanisms for LLM agents.
 
 ### [Multilingual NLP](https://www.olaresearch.org/projects/multilingual-nlp.html)
 Multilingual NLP for low-resource languages, ensuring global applicability of language technology.
+
+## Projects
+
+### [FINe-Health Foundry](https://www.olaresearch.org/projects/fine-health-foundry.html)
+Developing a nationwide, versatile foundation health model using Finland's national health databases for clinical decision support, individual disease prevention, and policy simulations. In collaboration with ELLIS Institute Finland, Aalto University, University of Helsinki, and University of Turku.
+
+### [HAIF: Human-Centric Artificial Intelligence for Sustainable Future](https://www.olaresearch.org/projects/haif.html)
+Human-centric AI for multimodal intelligence and health (PhD Supervisor: Shaoxiong Ji, 10/2025 - present). Co-funded by the EU's Horizon Europe research and innovation programme's Marie Skłodowska-Curie Action.
+
+### [MaLA: Massive Language Adaptation of Large Language Models](https://www.olaresearch.org/projects/mala-lm.html)
+Adapting LLMs to support underrepresented languages (PI: Shaoxiong Ji). Funded by the EU-funded UTTER Financial Support for Third Parties in 2024; the funding period (06/2023 - 06/2025) has ended, but the research initiative continues. Outputs include the MaLA corpus (939 languages), the MaLA bilingual translation corpus, the EMMA-500 models, and GlotEval.
+
+## Archived
+
+### [DYNAMIC (Archived)](https://www.olaresearch.org/projects/dynamic.html)
+AI and NLP for mental health in the LOEWE Center DYNAMIC (TU Darmstadt): synthetic therapist-client conversation generation with therapist, client and judge agents, and multimodal AI for mental disorder phenotyping.
 
 ### [NLP for Health (Archived)](https://www.olaresearch.org/projects/nlp4health.html)
 Advancing clinical information management through automated medical coding, patient outcome prediction, and biomedical reasoning.
@@ -60,10 +73,10 @@ Advancing clinical information management through automated medical coding, pati
 *   **[Frozen Memory Is Not Enough: Rethinking External Memory as Extraction](https://www.olaresearch.org/XMemTransfer/)**
     *   *Authors*: Mingyuan Li, Guangsheng Yu, Xu Wang, Shaoxiong Ji
     *   *Venue*: NeurIPS 2026
-    *   *Links*: [Paper URL](https://www.olaresearch.org/XMemTransfer/paper.pdf) | [Code](https://github.com/OLAResearch/XMemTransfer) | [Models](https://huggingface.co/collections/OLAResearchX/xmemtransfer)
+    *   *Links*: [Paper URL](https://www.olaresearch.org/XMemTransfer/XMemTransfer.pdf) | [Code](https://github.com/OLAResearch/XMemTransfer) | [Models](https://huggingface.co/collections/OLAResearchX/xmemtransfer)
     *   *Summary*: Investigates the portability of external memory structures (Engram) across different model backbones and tokenizers via target-side reader adaptation.
 
-*   **[MemoryATHENA: Adaptive Routing over Latent and Generated Memories](https://www.olaresearch.org/MemoryATHENA/)**
+*   **[MemoryAthena: Adaptive Routing over Latent and Generated Memories](https://www.olaresearch.org/MemoryATHENA/)**
     *   *Authors*: Mingyuan Li, Guangsheng Yu, Juyuan Zhang, Xu Wang, Zhibo Man, Haonan Zhang, Shaoxiong Ji
     *   *Venue*: Preprint / arXiv 2609.25853
     *   *Links*: [Paper URL](https://arxiv.org/abs/2609.25853) | [Code](https://github.com/OLAResearch/ATHENA) | [Models](https://huggingface.co/collections/OLAResearchX/memoryathena) | [Dataset](https://huggingface.co/datasets/OLAResearchX/MemoryATHENA)
@@ -135,6 +148,32 @@ Advancing clinical information management through automated medical coding, pati
     *   *Authors*: Doan Nam Long Vu, Rui Tan, Lena Moench, Svenja Jule Francke, Daniel Woiwod, Florian Thomas-Odenthal, Sanna Stroth, Tilo Kircher, Christiane Hermann, Udo Dannlowski, Hamidreza Jamalabadi, Shaoxiong Ji
     *   *Venue*: arXiv 2510.25384
     *   *Links*: [Paper URL](https://arxiv.org/abs/2510.25384)
+
+---
+
+## Seminars
+
+TurkuNLP Research Seminar, co-organized by OLAResearch and TurkuNLP, open to everyone. Full list: https://www.olaresearch.org/seminar/
+
+*   **[Label-Free Steering: Compressing Test-Time Reinforcement Learning into Bias-Only Subspaces](https://www.olaresearch.org/seminar/20261111-vakada.html)**: Naveen Vakada (University of Turku), November 11, 2026, HAIF Seminar Series. Säästöpankki lecture room, Main Building (1st floor), University of Turku / Zoom
+*   **[Learning to Remember: Adaptive Memory for Long-Horizon Language and Multimodal Agents](https://www.olaresearch.org/seminar/20261106-yan.html)**: Sikuan Yan (LMU Munich), November 6, 2026. Zoom (online only)
+*   **[From Portable Memory to Adaptive Memory: Building Reusable Memory Interfaces for Large Language Models](https://www.olaresearch.org/seminar/20261007-li.html)**: Mingyuan Li (ELLIS Institute Finland & University of Turku), October 7, 2026. Maarintie 8, 1171 TU3, Aalto University / Zoom
+*   **[Cross-Cultural Reasoning in Large Language Models](https://www.olaresearch.org/seminar/20260810-kabir.html)**: Md Mohsinul Kabir (University of Manchester), August 10, 2026. Mänty & Honka, Agora, Turku / Zoom
+*   **[Crosslingual On-Policy Self-Distillation for Multilingual Reasoning](https://www.olaresearch.org/seminar/20260624-liu.html)**: Yihong Liu (LMU Munich), June 24, 2026
+
+---
+
+## News
+
+Full list: https://www.olaresearch.org/news/
+
+*   **[ELLIS PhD Program: Call for Applications 2026](https://www.olaresearch.org/news/ellis-phd-program.html)** (October 31, 2026): The ELLIS PhD Program pairs PhD students with two co-supervisors at leading European institutions, for a start in 2027. Applications close on October 31, 2026 (AoE).
+*   **[Job Openings: ELLIS Institute Finland PhD & Postdoc Recruitment Autumn 2026](https://www.olaresearch.org/news/ellis-recruitment-autumn-2026.html)** (August 23, 2026): Job openings for PhD and Postdoc researchers, and an Entrepreneurial Postdoc at ELLIS Institute Finland.
+*   **[Call for Papers: MultiPsyche Workshop at AACL-IJCNLP 2026](https://www.olaresearch.org/news/multipsyche-aacl-2026.html)** (August 14, 2026): The First Workshop on Multimodal, Multilingual, and Multicultural Mental Health and Psychotherapy.
+*   **[Job Openings: Doctoral & Postdoctoral Researchers in Foundation Health Models](https://www.olaresearch.org/news/job-openings-foundation-health-models.html)** (July 2, 2026): Positions at the University of Turku and ELLIS Institute Finland.
+*   **[PsyDefDetect Shared Task at BioNLP 2026](https://www.olaresearch.org/news/psydefdetect.html)** (June 30, 2026): OLAR researchers co-organize a shared task on identifying psychological defense mechanisms in supportive dialogues.
+*   **[FineOPUS Presented at Open Innovation Dialogue in Strasbourg](https://www.olaresearch.org/news/fineopus-lingua.html)** (June 15, 2026): Shaoxiong Ji, PI of MaLA-LM, presented FineOPUS, a massively multilingual translation corpus and curation pipeline.
+*   **[A foundation health model will boost decision-making in healthcare](https://www.olaresearch.org/news/fine-health-foundry.html)** (June 2, 2026): FINe-Health Foundry will use Finland's national health databases to develop a versatile foundation health model for healthcare.
 
 ---
 
