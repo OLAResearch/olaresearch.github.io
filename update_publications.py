@@ -705,7 +705,7 @@ def build_publications_page(publications_dir, output_path):
     </div>
     <div class="navbar-menu">
       <a class="navbar-item" href="about.html">About</a>
-      <a class="navbar-item" href="index.html#projects">Projects</a>
+      <a class="navbar-item" href="index.html#research">Research</a>
       <a class="navbar-item" href="publications.html" style="color: var(--accent-earth);">Publications</a>
       <a class="navbar-item" href="index.html#people">People</a>
       <a class="navbar-item" href="seminar/index.html">Seminars</a>
