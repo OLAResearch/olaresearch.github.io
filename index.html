@@ -235,7 +235,7 @@
     </div>
     <div class="navbar-menu">
       <a class="navbar-item" href="about.html">About</a>
-      <a class="navbar-item" href="#projects">Projects</a>
+      <a class="navbar-item" href="#research">Research</a>
       <a class="navbar-item" href="#papers">Publications</a>
       <a class="navbar-item" href="#people">People</a>
       <a class="navbar-item" href="seminar/index.html">Seminars</a>
@@ -288,96 +288,122 @@
   </header>
 
   <section id="about" class="section">
-    <div class="container editorial-grid">
-      <div class="editorial-text">
-        <h2 class="title is-2">A natural approach to complex problems.</h2>
-        <p>We are a dedicated research collective operating at the intersection of deep learning, linguistics, and
-          healthcare. Our mission is to bridge the gap between high-resource and low-resource languages, ensuring
-          equitable access to advanced AI.</p>
-        <p>By blending rigorous academic methodology with modern engineering, we create systems that don't just process
-          text, but comprehend context, nuance, and intent at an unprecedented scale.</p>
-        <div style="margin-top: 2.5rem;">
-          <a href="about.html" class="btn-secondary">More About Our Research</a>
+    <div class="container theme-map" id="themeMap">
+      <div class="tm-copy">
+        <p class="card-kicker tm-eyebrow">Research themes</p>
+        <h2 class="title is-2">Six questions we keep coming back to.</h2>
+        <p class="tm-intro">We work where deep learning, linguistics and healthcare meet, with one aim running through all
+          of it: equitable access to advanced AI, whatever language you speak.</p>
+
+        <div class="tm-panel" id="tmPanel" aria-live="off">
+          <p class="card-kicker tm-count"><span class="tm-count-now">01</span> / 06</p>
+          <h3 class="tm-name">Multilingual NLP</h3>
+          <p class="tm-question">How can one model serve many languages, including those with almost no data?</p>
+          <p class="tm-desc">Massive multilingual corpora, continual pre-training and unified evaluation for low-resource
+            languages.</p>
+          <a class="card-arrow tm-link" href="research/multilingual-nlp.html">Check Details <i class="fas fa-arrow-right"></i></a>
+        </div>
+
+        <div class="tm-controls">
+          <button type="button" class="tm-toggle" id="tmToggle" aria-pressed="false">
+            <i class="fas fa-pause" aria-hidden="true"></i><span>Pause</span>
+          </button>
+          <a href="about.html" class="tm-more">More about our research</a>
         </div>
       </div>
-      <div class="editorial-image-placeholder">
-        <div
-          style="width:100%; height:100%; background: url('images/unsplash/emilipothese-FTfjMijq-Ws-unsplash.jpg') center/cover; opacity: 0.9; mix-blend-mode: multiply; border-radius: 4px;">
-        </div>
-        <p style="font-size: 0.7rem; color: var(--text-secondary); margin-top: 0.5rem; text-align: right;">
-          Photo by <a
-            href="https://unsplash.com/@emilipothese?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText"
-            target="_blank" style="color: inherit; text-decoration: underline;">Emilipothèse</a> on <a
-            href="https://unsplash.com/photos/gray-and-white-robot-illustration-FTfjMijq-Ws?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText"
-            target="_blank" style="color: inherit; text-decoration: underline;">Unsplash</a>
-        </p>
+
+      <div class="tm-stage" id="tmStage">
+        <canvas class="tm-canvas" aria-hidden="true"></canvas>
+
+        <ol class="tm-themes" aria-label="Research themes">
+          <li><button type="button" class="tm-theme" aria-pressed="true"
+              data-shape="globe" data-name="Multilingual NLP" data-href="research/multilingual-nlp.html"
+              data-question="How can one model serve many languages, including those with almost no data?"
+              data-desc="Massive multilingual corpora, continual pre-training and unified evaluation for low-resource languages.">Multilingual NLP</button></li>
+          <li><button type="button" class="tm-theme" aria-pressed="false"
+              data-shape="memory" data-name="Memory" data-href="research/mnemosyne.html"
+              data-question="Can memory learned by one model be read and reused by another?"
+              data-desc="Native model memory that can be transferred across architectures and routed adaptively, and memory for LLM agents.">Memory</button></li>
+          <li><button type="button" class="tm-theme" aria-pressed="false"
+              data-shape="tree" data-name="Reasoning" data-href="LabelFreeSteering/"
+              data-question="How far can a model improve at test time without a single label?"
+              data-desc="Label-free test-time reinforcement learning, and synthetic reasoning traces grounded in linguistic structure.">Reasoning</button></li>
+          <li><button type="button" class="tm-theme" aria-pressed="false"
+              data-shape="venn" data-name="Multimodal Intelligence" data-href="research/haif.html"
+              data-question="How should one model reason across text, vision and audio?"
+              data-desc="Human-centric multimodal models that adapt to new tasks and data without costly supervision.">Multimodal Learning</button></li>
+          <li><button type="button" class="tm-theme" aria-pressed="false"
+              data-shape="dialogue" data-name="AI for Mental Health" data-href="research/ai-mh.html"
+              data-question="Can language models spot early signs of distress and support counselling?"
+              data-desc="Domain-specific language models, conversational AI and resources for early detection and psychological counselling.">Mental Health</button></li>
+          <li><button type="button" class="tm-theme" aria-pressed="false"
+              data-shape="heart" data-name="AI for Health" data-href="research/ai4health.html"
+              data-question="Can a foundation model learn from a nation's health records to support clinical decisions?"
+              data-desc="Foundation health models, multimodal pathology and clinical reasoning for decision support.">Health</button></li>
+        </ol>
+        <div class="tm-progress" aria-hidden="true"><span></span></div>
+        <p class="tm-caption">Every point is a letter, drawn from 28 of the world's writing systems.</p>
       </div>
     </div>
   </section>
 
-  <section id="projects" class="section" style="background-color: var(--surface-color);">
+  <section id="research" class="section" style="background-color: var(--surface-color);">
     <div class="container">
-      <h2 class="title is-2">Research Directions</h2>
-      <div class="research-grid">
+      <h2 class="title is-2">Research</h2>
+      <div class="research-grid paper-grid">
 
-        <a href="projects/ai4health.html" class="research-card">
-          <span class="tag">Active Direction</span>
-          <h3>AI for Health</h3>
+        <article class="research-card paper-card">
+          <p class="card-kicker"><span>Research</span><span aria-hidden="true"> · </span><span>Active</span></p>
+          <h3><a href="research/ai4health.html">AI for Health</a></h3>
           <p>Developing next-generation AI systems for pathology, treatment optimization, and automated clinical
             decision-making.</p>
-          <div class="card-arrow">Check Details <i class="fas fa-arrow-right"></i></div>
-        </a>
+          <a class="card-arrow" href="research/ai4health.html">Check Details <i class="fas fa-arrow-right"></i></a>
+        </article>
 
-        <a href="projects/multilingual-nlp.html" class="research-card">
-          <span class="tag">Active Direction</span>
-          <h3>Multilingual NLP</h3>
+        <article class="research-card paper-card">
+          <p class="card-kicker"><span>Research</span><span aria-hidden="true"> · </span><span>Active</span></p>
+          <h3><a href="research/multilingual-nlp.html">Multilingual NLP</a></h3>
           <p>Multilingual NLP for low-resource languages, ensuring global applicability of language technology.</p>
-          <div class="card-arrow">Check Details <i class="fas fa-arrow-right"></i></div>
-        </a>
+          <a class="card-arrow" href="research/multilingual-nlp.html">Check Details <i class="fas fa-arrow-right"></i></a>
+        </article>
         
-        <a href="projects/mnemosyne.html" class="research-card">
-          <span class="tag">Active Direction</span>
-          <h3>Mnemosyne: Memory for LLMs and Agents</h3>
+        <article class="research-card paper-card">
+          <p class="card-kicker"><span>Research</span><span aria-hidden="true"> · </span><span>Active</span></p>
+          <h3><a href="research/mnemosyne.html">Mnemosyne: Memory for LLMs and Agents</a></h3>
           <p>Native model memory that can be transferred and adaptively routed, and memory mechanisms for LLM agents.</p>
-          <div class="card-arrow">Check Details <i class="fas fa-arrow-right"></i></div>
-        </a>
-
-
-      </div>
-
-      <h2 class="title is-2" style="margin-top: 5rem;">Projects</h2>
-      <div class="research-grid">
-        <a href="projects/fine-health-foundry.html" class="research-card">
-          <span class="tag">Active Project</span>
-          <h3>FINe-Health Foundry</h3>
+          <a class="card-arrow" href="research/mnemosyne.html">Check Details <i class="fas fa-arrow-right"></i></a>
+        </article>
+        <article class="research-card paper-card">
+          <p class="card-kicker"><span>Research</span><span aria-hidden="true"> · </span><span>Active</span></p>
+          <h3><a href="research/fine-health-foundry.html">FINe-Health Foundry</a></h3>
           <p>Developing a nationwide, versatile foundation health model using Finland's national health databases for
             clinical decision support, individual disease prevention, and policy simulations.</p>
-          <div class="card-arrow">Check Details <i class="fas fa-arrow-right"></i></div>
-        </a>
+          <a class="card-arrow" href="research/fine-health-foundry.html">Check Details <i class="fas fa-arrow-right"></i></a>
+        </article>
 
-        <a href="projects/haif.html" class="research-card">
-          <span class="tag">Active Project</span>
-          <h3>HAIF</h3>
+        <article class="research-card paper-card">
+          <p class="card-kicker"><span>Research</span><span aria-hidden="true"> · </span><span>Active</span></p>
+          <h3><a href="research/haif.html">HAIF</a></h3>
           <p>Human-Centric Artificial Intelligence for Sustainable Future: human-centric AI for multimodal intelligence
             and health.</p>
-          <div class="card-arrow">Check Details <i class="fas fa-arrow-right"></i></div>
-        </a>
+          <a class="card-arrow" href="research/haif.html">Check Details <i class="fas fa-arrow-right"></i></a>
+        </article>
 
-        <a href="projects/mala-lm.html" class="research-card">
-          <span class="tag">Active Project</span>
-          <h3>MaLA</h3>
+        <article class="research-card paper-card">
+          <p class="card-kicker"><span>Research</span><span aria-hidden="true"> · </span><span>Active</span></p>
+          <h3><a href="research/mala-lm.html">MaLA</a></h3>
           <p>Massive Language Adaptation of Large Language Models: adapting LLMs to support hundreds of underrepresented
             languages.</p>
-          <div class="card-arrow">Check Details <i class="fas fa-arrow-right"></i></div>
-        </a>
+          <a class="card-arrow" href="research/mala-lm.html">Check Details <i class="fas fa-arrow-right"></i></a>
+        </article>
       </div>
-      <div style="text-align: center; margin-top: 5rem;">
-        <a href="projects/index.html" class="research-card"
-          style="display: inline-block; padding: 2rem 4rem; max-width: 450px; text-decoration: none;">
-          <h3 style="margin-bottom: 0.5rem;">All Directions &amp; Projects</h3>
-          <p>Browse all of our research directions and projects, including archived ones.</p>
-          <div class="card-arrow" style="margin-top: 1.5rem;">View Full List <i class="fas fa-arrow-right"></i></div>
-        </a>
+      <div class="more-cards">
+        <article class="research-card paper-card">
+          <p class="card-kicker">Research</p>
+          <h3><a href="research/index.html">All Research</a></h3>
+          <p>Browse all of our research, including archived work.</p>
+          <a class="card-arrow" href="research/index.html">View Full List <i class="fas fa-arrow-right"></i></a>
+        </article>
       </div>
     </div>
   </section>
@@ -385,7 +411,7 @@
   <section id="papers" class="section">
     <div class="container">
       <h2 class="title is-2">Selected Publications</h2>
-      <div class="research-grid">
+      <div class="research-grid paper-grid">
 
         <a href="STAGER/" class="research-card">
           <span class="tag">arXiv 2026</span>
@@ -400,60 +426,62 @@
           <h3>MemoryAthena: Adaptive Routing over Latent and Generated Memories</h3>
           <p>A causal router decides when generated memories should correct direct learned-memory retrieval, and how
             strongly they intervene.</p>
-          <div class="card-arrow">Read Paper <i class="fas fa-arrow-right"></i></div>
-        </a>
+          <a class="card-arrow" href="MemoryATHENA/">Check Details <i class="fas fa-arrow-right"></i></a>
+        </article>
 
-        <a href="LabelFreeSteering/" class="research-card">
-          <span class="tag">arXiv 2026</span>
-          <h3>Label-Free Steering of Test-Time Reinforcement Learning</h3>
-          <p>Compressing test-time RL into ~100K bias parameters with majority-vote pseudo-label rewards, matching labeled bias steering across text, vision-language, and audio reasoning.</p>
-          <div class="card-arrow">Read Paper <i class="fas fa-arrow-right"></i></div>
-        </a>
+        <article class="research-card paper-card">
+          <p class="card-kicker"><span>Reasoning</span><span aria-hidden="true"> · </span><span>arXiv 2026</span></p>
+          <h3><a href="LabelFreeSteering/">Label-Free Steering of Test-Time Reinforcement Learning</a></h3>
+          <p>Compressing test-time RL into ~100K bias parameters with majority-vote pseudo-label rewards, matching
+            labeled bias steering across text, vision-language, and audio reasoning.</p>
+          <a class="card-arrow" href="LabelFreeSteering/">Check Details <i class="fas fa-arrow-right"></i></a>
+        </article>
 
-        <a href="XMemTransfer/" class="research-card">
-          <span class="tag">NeurIPS 2026</span>
-          <h3>Frozen Memory Is Not Enough: Rethinking External Memory as Extraction</h3>
-          <p>We study cross-model frozen-memory transfer, showing that target-side readers can extract and align representations across model architectures and tokenizers.</p>
-          <div class="card-arrow">Read Paper <i class="fas fa-arrow-right"></i></div>
-        </a>
+        <article class="research-card paper-card">
+          <p class="card-kicker"><a href="research/mnemosyne.html">Memory</a><span aria-hidden="true"> · </span><span>NeurIPS 2026</span></p>
+          <h3><a href="XMemTransfer/">Frozen Memory Is Not Enough: Rethinking External Memory as Extraction</a></h3>
+          <p>We study cross-model frozen-memory transfer, showing that target-side readers can extract and align
+            representations across model architectures and tokenizers.</p>
+          <a class="card-arrow" href="XMemTransfer/">Check Details <i class="fas fa-arrow-right"></i></a>
+        </article>
 
-        <a href="EMMA-500-Gen2/" class="research-card">
-          <span class="tag">ACL Findings 2026</span>
-          <h3>Data-Centric Continual Pre-training for 500+ Languages</h3>
+        <article class="research-card paper-card">
+          <p class="card-kicker"><a href="research/multilingual-nlp.html">Multilingual NLP</a><span aria-hidden="true"> · </span><span>ACL Findings 2026</span></p>
+          <h3><a href="EMMA-500-Gen2/">Data-Centric Continual Pre-training for 500+ Languages</a></h3>
           <p>Compiling the MaLA bilingual translation corpus and evaluating the EMMA Llama 3 suite of models adapted to
             500+ languages.</p>
-          <div class="card-arrow">Read Paper <i class="fas fa-arrow-right"></i></div>
-        </a>
+          <a class="card-arrow" href="EMMA-500-Gen2/">Check Details <i class="fas fa-arrow-right"></i></a>
+        </article>
 
-        <a href="MaLA/" class="research-card">
-          <span class="tag">COLM 2026</span>
-          <h3>MaLA: Massively Multilingual Language Adaptation</h3>
+        <article class="research-card paper-card">
+          <p class="card-kicker"><a href="research/multilingual-nlp.html">Multilingual NLP</a><span aria-hidden="true"> · </span><span>COLM 2026</span></p>
+          <h3><a href="MaLA/">MaLA: Massively Multilingual Language Adaptation</a></h3>
           <p>A comprehensive open-access suite featuring a 74B-token corpus across 939 languages and the EMMA-500 model.
           </p>
-          <div class="card-arrow">Read Paper <i class="fas fa-arrow-right"></i></div>
-        </a>
+          <a class="card-arrow" href="MaLA/">Check Details <i class="fas fa-arrow-right"></i></a>
+        </article>
 
-        <a href="LingReason/" class="research-card">
-          <span class="tag">EMNLP 2026 Findings</span>
-          <h3>Reasoning over Grammar</h3>
+        <article class="research-card paper-card">
+          <p class="card-kicker"><a href="research/multilingual-nlp.html">Multilingual NLP</a><span aria-hidden="true"> · </span><span>EMNLP 2026 Findings</span></p>
+          <h3><a href="LingReason/">Reasoning over Grammar</a></h3>
           <p>Generating synthetic linguistic reasoning traces from UD treebanks, dictionaries, and grammar rules for
             low-resource machine translation.</p>
-          <div class="card-arrow">Read Paper <i class="fas fa-arrow-right"></i></div>
-        </a>
+          <a class="card-arrow" href="LingReason/">Check Details <i class="fas fa-arrow-right"></i></a>
+        </article>
       </div>
-      <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 2rem; text-align: center; margin-top: 5rem;">
-        <a href="pages/featured-research.html" class="research-card"
-          style="display: flex; flex-direction: column; flex: 0 1 450px; padding: 2rem 4rem; text-decoration: none;">
-          <h3 style="margin-bottom: 0.5rem;">More Featured Research</h3>
+      <div class="more-cards">
+        <article class="research-card paper-card">
+          <p class="card-kicker">Publications</p>
+          <h3><a href="pages/featured-research.html">More Featured Research</a></h3>
           <p>Highlighted research works from our group.</p>
-          <div class="card-arrow" style="margin-top: auto; padding-top: 1.5rem;">View Featured Works <i class="fas fa-arrow-right"></i></div>
-        </a>
-        <a href="publications.html" class="research-card"
-          style="display: flex; flex-direction: column; flex: 0 1 450px; padding: 2rem 4rem; text-decoration: none;">
-          <h3 style="margin-bottom: 0.5rem;">More Publications</h3>
+          <a class="card-arrow" href="pages/featured-research.html">View Featured Works <i class="fas fa-arrow-right"></i></a>
+        </article>
+        <article class="research-card paper-card">
+          <p class="card-kicker">Publications</p>
+          <h3><a href="publications.html">More Publications</a></h3>
           <p>Explore our complete list of publications, search research papers, and download BibTeX citations.</p>
-          <div class="card-arrow" style="margin-top: auto; padding-top: 1.5rem;">View Full List <i class="fas fa-arrow-right"></i></div>
-        </a>
+          <a class="card-arrow" href="publications.html">View Full List <i class="fas fa-arrow-right"></i></a>
+        </article>
       </div>
     </div>
   </section>
@@ -600,13 +628,13 @@
         </div>
       </div>
 
-      <div style="text-align: center; margin-top: 6rem;">
-        <a href="pages/alumnus.html" class="research-card"
-          style="display: inline-block; padding: 2rem 4rem; max-width: 400px; text-decoration: none;">
-          <h3 style="margin-bottom: 0.5rem;">Our Alumni</h3>
+      <div class="more-cards">
+        <article class="research-card paper-card">
+          <p class="card-kicker">Team</p>
+          <h3><a href="pages/alumnus.html">Our Alumni</a></h3>
           <p>See our full list of former members and where they are now.</p>
-          <div class="card-arrow" style="margin-top: 1rem;">View Alumni <i class="fas fa-arrow-right"></i></div>
-        </a>
+          <a class="card-arrow" href="pages/alumnus.html">View Alumni <i class="fas fa-arrow-right"></i></a>
+        </article>
       </div>
     </div>
   </section>
@@ -627,6 +655,7 @@
   </footer>
 
   <script src="./static/js/main.js"></script>
+  <script src="./static/js/theme-map.js"></script>
 </body>
 
 </html>

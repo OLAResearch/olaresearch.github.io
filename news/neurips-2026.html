@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+    content="Two NeurIPS 2026 posters in Sydney: moving a frozen external memory between LLMs with a target-side reader, and treating self-consistency as diversity combining to explain and predict when majority voting saturates.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portable Memory for LLMs and Why Majority Voting Plateaus | NeurIPS 2026 | Omni Language AI Research</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Castoro:ital@0;1&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  <script src="../static/js/theme.js"></script>
+  <link rel="stylesheet" href="../static/css/index.css">
+  <link rel="icon" href="../images/logos/olaresearch.svg">
+  <style>
+    @media (max-width: 768px) {
+      .navbar-menu {
+        display: flex !important;
+        gap: 1.5rem;
+      }
+    }
+
+    .info-list {
+      list-style: none;
+      padding: 0;
+      margin: 1.5rem 0;
+    }
+
+    .info-list li {
+      margin-bottom: 0.8rem;
+      padding-left: 1.5rem;
+      position: relative;
+      font-size: 1.05rem;
+      line-height: 1.5;
+    }
+
+    .info-list li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: var(--accent-earth);
+    }
+
+    .poster-card {
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.5rem 1.75rem;
+      margin: 1.5rem 0 2.5rem;
+    }
+
+    .poster-card h3 {
+      margin-top: 0 !important;
+    }
+
+    .poster-card .authors {
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+    }
+
+    .poster-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.25rem;
+      margin-top: 1rem;
+      font-weight: 500;
+    }
+
+    .cal-btn {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      padding: 0.45rem 0.9rem; border: 1px solid var(--link-rule); border-radius: 999px;
+      color: var(--accent-earth); background: var(--surface-color);
+      font-size: 0.9rem; font-weight: 500; text-decoration: none;
+      transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .cal-btn:hover { color: var(--accent-sage); border-color: var(--accent-sage); }
+    .cal-btn:focus-visible { outline: 2px solid var(--accent-earth); outline-offset: 2px; }
+
+    /* Figures */
+    :root { --chart-main: #a0601c; --chart-ref: #bdb8b0; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) { --chart-main: #cc8f3f; --chart-ref: #5e5a54; }
+    }
+    :root[data-theme="dark"] { --chart-main: #cc8f3f; --chart-ref: #5e5a54; }
+
+    .news-figure { margin: 1.75rem 0 1.5rem; }
+    .news-figure svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .news-figure figcaption {
+      font-size: 0.85rem; color: var(--text-secondary); line-height: 1.55; margin-top: 0.75rem;
+    }
+    .fig-box { fill: var(--surface-color); stroke: var(--border-color); stroke-width: 1.5; }
+    .fig-box.trained { stroke: var(--chart-main); stroke-width: 2; }
+    .fig-title { font: 600 14px var(--font-sans); fill: var(--text-primary); text-anchor: middle; }
+    .fig-sub { font: 400 12px var(--font-sans); fill: var(--text-secondary); text-anchor: middle; }
+    .fig-tag { font: 600 10.5px var(--font-sans); letter-spacing: 0.06em; text-anchor: middle; }
+    .fig-tag.frozen { fill: var(--text-secondary); }
+    .fig-tag.trained { fill: var(--chart-main); }
+    .fig-edge { fill: none; stroke: var(--text-secondary); stroke-width: 1.5; opacity: 0.55; }
+    .fig-flow { fill: none; stroke: var(--chart-main); stroke-width: 2; stroke-dasharray: 5 7;
+      animation: fig-dash 1.2s linear infinite; }
+    .fig-label { font: 400 11.5px var(--font-sans); fill: var(--text-secondary); }
+    .fig-dot { fill: var(--chart-main); }
+    .mem-cell { fill: var(--subtle-bg); stroke: var(--border-color); }
+    @keyframes fig-dash { to { stroke-dashoffset: -24; } }
+
+    .kchart-controls {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem;
+      font-size: 0.92rem; margin-bottom: 0.5rem;
+    }
+    .kchart-controls input[type=range] { width: 200px; accent-color: var(--accent-earth); }
+    .kchart-readout { font-size: 0.95rem; color: var(--text-primary); margin: 0.25rem 0 0.5rem; }
+    .k-grid { stroke: var(--border-color); stroke-width: 1; }
+    .k-axis { font: 400 11.5px var(--font-sans); fill: var(--text-secondary); }
+    .k-main { fill: none; stroke: var(--chart-main); stroke-width: 2.5; stroke-linecap: round; }
+    .k-ref { fill: none; stroke: var(--chart-ref); stroke-width: 2; stroke-dasharray: 6 5; }
+    .k-ceil { stroke: var(--text-secondary); stroke-width: 1.25; stroke-dasharray: 2 4; }
+    .k-lab { font: 500 12px var(--font-sans); fill: var(--text-primary); }
+    .k-lab.muted { fill: var(--text-secondary); font-weight: 400; }
+    .k-cross { stroke: var(--text-secondary); stroke-width: 1; opacity: 0.6; }
+    .k-marker { fill: var(--chart-main); stroke: var(--surface-color); stroke-width: 2; }
+    .k-tip {
+      position: absolute; pointer-events: none; background: var(--surface-color);
+      border: 1px solid var(--border-color); border-radius: 6px; padding: 0.4rem 0.6rem;
+      font-size: 0.82rem; line-height: 1.45; box-shadow: 0 6px 18px var(--shadow);
+      color: var(--text-primary); white-space: nowrap; display: none;
+    }
+    .k-legend { display: flex; gap: 1.25rem; font-size: 0.82rem; color: var(--text-secondary); }
+    .k-legend span::before {
+      content: ""; display: inline-block; width: 18px; height: 0; vertical-align: middle;
+      margin-right: 0.4rem; border-top: 2.5px solid var(--chart-main);
+    }
+    .k-legend span.ref::before { border-top: 2px dashed var(--chart-ref); }
+    .k-legend span.ceil::before { border-top: 1.5px dotted var(--text-secondary); }
+    .k-table { font-size: 0.85rem; margin-top: 0.75rem; }
+    .k-table summary { cursor: pointer; color: var(--text-secondary); }
+    .k-table table { border-collapse: collapse; margin-top: 0.5rem; }
+    .k-table th, .k-table td { padding: 0.25rem 0.9rem; border-bottom: 1px solid var(--border-color); text-align: right; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fig-flow { animation: none; }
+      .fig-dot { display: none; }
+    }
+  </style>
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-5LHSMW4F3Y"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-5LHSMW4F3Y');
+  </script>
+</head>
+
+<body>
+
+  <nav class="navbar" role="navigation">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="../index.html">
+        <img src="../images/logos/olaresearch.svg" alt="OLAR Home" style="height: 2rem;">
+      </a>
+    </div>
+    <div class="navbar-menu">
+      <a class="navbar-item" href="index.html"
+        style="display: flex; align-items: center; gap: 0.5rem; font-weight: 500;"><i class="fas fa-arrow-left"></i>
+        Back to News</a>
+    </div>
+  </nav>
+
+  <header class="project-hero" style="max-width: 800px; margin: 0 auto; text-align: center; padding: 6vw 4vw 2vw;">
+    <span class="status-badge" style="background: var(--accent-earth);">News &bull; Conference</span>
+    <h1 class="title is-1 paper-title-small"
+      style="font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.2; margin-top: 1rem;">Portable Memory for LLMs and Why Majority Voting Plateaus: Omni Language AI Research at NeurIPS 2026</h1>
+    <p class="subtitle" style="margin-top: 1.5rem; font-size: 1.05rem;">Published on December 4, 2026 &bull; Presentations at The Fortieth
+      Annual Conference on Neural Information Processing Systems &bull; ELLIS Institute Finland</p>
+  </header>
+
+  <main class="container" style="padding: 2vw 4vw 8vw;">
+
+    <div class="narrative-container">
+      <p class="lead"
+        style="font-size: 1.25rem; font-family: var(--font-serif); line-height: 1.7; color: var(--text-primary); margin-bottom: 2.5rem;">
+        We will present two papers at <a href="https://neurips.cc/Conferences/2026" target="_blank"><strong>NeurIPS
+        2026</strong></a> at the International Convention Centre Sydney. Both ask how to get more out of a language model
+        without retraining it. The first asks whether an external memory trained with one model can be reused by a
+        different one. The second explains why sampling more reasoning paths and taking a majority vote stops helping,
+        and how to pick the number of paths in advance.
+      </p>
+
+      <p>
+        <em>Mingyuan Li will be at the posters in Sydney, and Shaoxiong Ji will be at the NeurIPS 2026 satellite event
+        in Paris. If you are in either city, come and say hello!</em>
+      </p>
+
+      <div class="poster-card">
+        <h3 class="title is-4">Frozen Memory Is Not Enough: Rethinking External Memory as Extraction</h3>
+        <p class="authors">Mingyuan Li, Guangsheng Yu, Xu Wang, and Shaoxiong Ji</p>
+        <p>
+          LLMs usually get extra knowledge in one of two ways. Retrieval keeps knowledge outside the model but adds
+          latency and context overhead. Fine-tuning is fast at inference but buries knowledge in the weights, where it is
+          hard to update, audit or move. Engram-style hashed memory sits in between: knowledge lives in an external,
+          addressable table that the model reads through a small learned reader.
+        </p>
+        <p>
+          We ask whether such a memory is a portable artifact. We train a memory table with a source model, freeze it,
+          and attach it to a different target model. Only a lightweight reader on the target side is trained. Instead of
+          token IDs, the text is normalized into canonical words (lowercased, accents stripped) and each word n-gram is
+          hashed to a memory slot, so the same text reaches the same slots whatever the tokenizer.
+        </p>
+        <figure class="news-figure">
+          <svg viewBox="0 0 720 270" role="img" aria-labelledby="fm-title fm-desc">
+            <title id="fm-title">Cross-model frozen-memory transfer</title>
+            <desc id="fm-desc">Source model A trains a memory table, which is then frozen. A different target model B
+              looks up the table by hashed word n-grams; the retrieved values pass through a target-side reader into
+              model B. Only the reader is trained.</desc>
+            <defs>
+              <marker id="fm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" style="fill: var(--text-secondary)"/>
+              </marker>
+              <marker id="fm-arrow-hot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" style="fill: var(--chart-main)"/>
+              </marker>
+            </defs>
+
+            <!-- Source model A -->
+            <rect class="fig-box" x="20" y="22" width="190" height="70" rx="8"/>
+            <text class="fig-title" x="115" y="52">Source model A</text>
+            <text class="fig-sub" x="115" y="72">trains the memory once</text>
+
+            <path class="fig-edge" d="M212,57 L268,57" marker-end="url(#fm-arrow)"/>
+
+            <!-- Memory table -->
+            <rect class="fig-box" x="272" y="12" width="190" height="96" rx="8"/>
+            <text class="fig-title" x="367" y="36">Memory table</text>
+            <g>
+              <rect class="mem-cell" x="296" y="48" width="30" height="12" rx="2"/>
+              <rect class="mem-cell" x="330" y="48" width="30" height="12" rx="2"/>
+              <rect class="mem-cell" x="364" y="48" width="30" height="12" rx="2"/>
+              <rect class="mem-cell" x="398" y="48" width="30" height="12" rx="2"/>
+              <rect class="mem-cell" x="296" y="64" width="30" height="12" rx="2"/>
+              <rect class="mem-cell" x="330" y="64" width="30" height="12" rx="2" style="fill: var(--chart-main); opacity: 0.55">
+                <animate attributeName="opacity" values="0.15;0.75;0.15" dur="3.6s" repeatCount="indefinite"/>
+              </rect>
+              <rect class="mem-cell" x="364" y="64" width="30" height="12" rx="2"/>
+              <rect class="mem-cell" x="398" y="64" width="30" height="12" rx="2"/>
+            </g>
+            <text class="fig-tag frozen" x="367" y="97">&#10052; FROZEN</text>
+
+            <!-- Target model B -->
+            <rect class="fig-box" x="20" y="182" width="190" height="70" rx="8"/>
+            <text class="fig-title" x="115" y="212">Target model B</text>
+            <text class="fig-tag frozen" x="115" y="234">&#10052; FROZEN BACKBONE</text>
+
+            <!-- Reader -->
+            <rect class="fig-box trained" x="510" y="182" width="190" height="70" rx="8"/>
+            <text class="fig-title" x="605" y="212">Target-side reader</text>
+            <text class="fig-tag trained" x="605" y="234">THE ONLY TRAINED PART</text>
+
+            <!-- Flows -->
+            <path id="fm-p1" class="fig-flow" d="M150,180 C150,140 330,150 340,112" marker-end="url(#fm-arrow-hot)"/>
+            <path id="fm-p2" class="fig-flow" d="M464,60 C600,60 605,120 605,178" marker-end="url(#fm-arrow-hot)"/>
+            <path id="fm-p3" class="fig-flow" d="M508,226 L214,226" marker-end="url(#fm-arrow-hot)"/>
+            <text class="fig-label" x="30" y="166">hashed word n-grams</text>
+            <text class="fig-label" x="618" y="120">retrieved value</text>
+            <text class="fig-label" x="300" y="216">aligned to B&#8217;s hidden states</text>
+
+            <circle class="fig-dot" r="4"><animateMotion dur="3.6s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.33;1" calcMode="linear"><mpath href="#fm-p1"/></animateMotion><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.33;0.34;1" dur="3.6s" repeatCount="indefinite"/></circle>
+            <circle class="fig-dot" r="4" opacity="0"><animateMotion dur="3.6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.33;0.66;1" calcMode="linear"><mpath href="#fm-p2"/></animateMotion><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.33;0.34;0.66;0.67;1" dur="3.6s" repeatCount="indefinite"/></circle>
+            <circle class="fig-dot" r="4" opacity="0"><animateMotion dur="3.6s" repeatCount="indefinite" keyPoints="0;0;1" keyTimes="0;0.66;1" calcMode="linear"><mpath href="#fm-p3"/></animateMotion><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.66;0.67;1" dur="3.6s" repeatCount="indefinite"/></circle>
+          </svg>
+          <figcaption>How transfer works. A memory table trained with model A is frozen and attached to a different
+            model B. B looks up the table by hashed word n-grams rather than token IDs, so the addresses stay the same across
+            tokenizers.
+            Only the small reader that feeds the retrieved values into B is trained.</figcaption>
+        </figure>
+
+        <ul class="info-list" style="margin: 1.25rem 0 1.5rem;">
+          <li>Transfer works across model families, tokenizers and scales, with gains in all nine main source&ndash;target
+            pairs.</li>
+          <li>Ablations show that the memory content and correct addressing both matter, but the table only becomes
+            useful through a reader aligned to the target model. The memory alone is not enough, hence the title.</li>
+          <li>On question answering, a dual-layer, 4-branch reader nearly closes the gap between same-model and
+            cross-model transfer, reaching an average score of 38.8.</li>
+        </ul>
+        <p>
+          <strong>Already in use:</strong> the CTO of the startup <a href="https://www.rhino.ai" target="_blank">Rhino.ai</a>
+          built on our code to let three frozen language models, with different tokenizers and architectures, share one
+          writable memory: one model writes new facts into it, and the other two can then answer questions about them.
+          See the <a href="https://github.com/2134321/SharedEngramMemorySite" target="_blank">Shared Engram Memory
+          repository</a> and the <a href="https://lnkd.in/p/deXD3FA6" target="_blank">LinkedIn post</a>.
+        </p>
+        <ul class="info-list" style="margin: 1.25rem 0 0;">
+          <li><strong>Session:</strong> Poster Session 2</li>
+          <li><strong>Time:</strong> Tuesday, December 8, 2026, 17:00 AEDT (Sydney) &bull; 07:00 CET</li>
+          <li><strong>Location:</strong> Hall 1&ndash;4, poster #S4422</li>
+        </ul>
+        <p class="poster-links">
+          <a class="cal-btn" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=NeurIPS%202026%20Poster%3A%20Frozen%20Memory%20Is%20Not%20Enough%20%28%23S4422%29&amp;dates=20261208T060000Z%2F20261208T080000Z&amp;details=Poster%20Session%202%2C%20poster%20%23S4422.%0AFrozen%20Memory%20Is%20Not%20Enough%3A%20Rethinking%20External%20Memory%20as%20Extraction%0AMingyuan%20Li%2C%20Guangsheng%20Yu%2C%20Xu%20Wang%2C%20Shaoxiong%20Ji%0Ahttps%3A%2F%2Fneurips.cc%2Fvirtual%2F2026%2Fposter%2F150946&amp;location=Hall%201-4%2C%20International%20Convention%20Centre%20Sydney%2C%20Australia" target="_blank" rel="noopener"><i class="fab fa-google"></i> Add to Google Calendar</a>
+          <a href="https://neurips.cc/virtual/2026/poster/150946" target="_blank">NeurIPS page <i class="fas fa-external-link-alt" style="font-size: 0.7rem;"></i></a>
+          <a href="../XMemTransfer/">Project page <i class="fas fa-arrow-right" style="font-size: 0.7rem;"></i></a>
+          <a href="https://arxiv.org/abs/2608.17050" target="_blank">Paper <i class="fas fa-external-link-alt" style="font-size: 0.7rem;"></i></a>
+        </p>
+      </div>
+
+      <div class="poster-card">
+        <h3 class="title is-4">Diversity Combining for Multi-Path LLM Reasoning</h3>
+        <p class="authors">Guangsheng Yu, Litianyi Zhang, Qin Wang, Xu Wang, Mingyuan Li, Shaoxiong Ji, Ren Ping Liu, and
+          Massimo Piccardi</p>
+        <p>
+          Self-consistency samples K reasoning paths and takes the most common answer, but accuracy plateaus as K grows.
+          Until now, finding where it plateaus needed a fitted scaling curve or per-query early stopping.
+        </p>
+        <p>
+          We treat multi-path reasoning as <em>diversity combining</em>, a problem from wireless communications: each
+          path is a noisy observation of the answer. Because paths from the same model tend to be right or wrong
+          together, the vote's effective number of independent paths is capped at 1/<em>c</em>, where <em>c</em> is the
+          correlation between paths' correctness. Adding more paths cannot get past that ceiling.
+        </p>
+        <figure class="news-figure" id="kchart">
+          <div class="kchart-controls">
+            <label for="kchart-c">Correlation between paths, <em>c</em> = <strong id="kchart-cval">0.30</strong></label>
+            <input type="range" id="kchart-c" min="0.1" max="0.9" step="0.05" value="0.3"
+              aria-describedby="kchart-readout">
+          </div>
+          <p class="kchart-readout" id="kchart-readout" aria-live="polite"></p>
+          <div style="position: relative;">
+            <svg id="kchart-svg" viewBox="0 0 720 320" role="img" aria-label="Effective number of independent paths versus number of sampled paths"></svg>
+            <div class="k-tip" id="kchart-tip"></div>
+          </div>
+          <div class="k-legend"><span>Majority vote over correlated paths</span><span class="ref">If paths were independent</span><span class="ceil">Ceiling 1/<em>c</em></span></div>
+          <details class="k-table">
+            <summary>Show as a table</summary>
+            <table>
+              <thead><tr><th>Paths K</th><th>Effective paths</th><th>Share of ceiling</th></tr></thead>
+              <tbody id="kchart-tbody"></tbody>
+            </table>
+          </details>
+          <figcaption>Why voting plateaus. Votes over <em>K</em> paths that are right or wrong together count as
+            <em>K</em>&nbsp;/&nbsp;(1&nbsp;+&nbsp;(<em>K</em>&nbsp;&minus;&nbsp;1)<em>c</em>) independent ones, which can never
+            exceed 1/<em>c</em>. Move the slider: the more correlated the paths, the sooner extra paths stop paying off.
+            Lowering <em>c</em>, for example with varied prompt templates, raises the ceiling. Illustrative curve from the
+            paper&#8217;s formula, not measured results.</figcaption>
+        </figure>
+
+        <ul class="info-list" style="margin: 1.25rem 0 1.5rem;">
+          <li>A generalized least squares analysis shows when equal weights are optimal, which gives theoretical
+            grounding for plain majority vote in standard self-consistency. It also shows where weighting or pruning
+            can help when paths come from different prompt templates.</li>
+          <li>Giving paths structurally different prompt templates lowers path correlation in 55 of 60 model&ndash;benchmark
+            cells across 5 models and 12 benchmarks, by 16% on average.</li>
+          <li><strong>Adaptive-K</strong> estimates the correlation from a four-path pilot and picks the number of
+            paths in advance. It keeps 96&ndash;103% of the accuracy of a 32-path majority vote across math, QA and
+            language-understanding tasks.</li>
+        </ul>
+        <ul class="info-list" style="margin: 1.25rem 0 0;">
+          <li><strong>Session:</strong> Poster Session 5</li>
+          <li><strong>Time:</strong> Thursday, December 10, 2026, 10:00 AEDT (Sydney) &bull; 00:00 CET</li>
+          <li><strong>Location:</strong> Hall 1&ndash;4, poster #S4219</li>
+        </ul>
+        <p class="poster-links">
+          <a class="cal-btn" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=NeurIPS%202026%20Poster%3A%20Diversity%20Combining%20for%20Multi-Path%20LLM%20Reasoning%20%28%23S4219%29&amp;dates=20261209T230000Z%2F20261210T010000Z&amp;details=Poster%20Session%205%2C%20poster%20%23S4219.%0ADiversity%20Combining%20for%20Multi-Path%20LLM%20Reasoning%0AGuangsheng%20Yu%2C%20Litianyi%20Zhang%2C%20Qin%20Wang%2C%20Xu%20Wang%2C%20Mingyuan%20Li%2C%20Shaoxiong%20Ji%2C%20Ren%20Ping%20Liu%2C%20Massimo%20Piccardi%0Ahttps%3A%2F%2Fneurips.cc%2Fvirtual%2F2026%2Fposter%2F151364&amp;location=Hall%201-4%2C%20International%20Convention%20Centre%20Sydney%2C%20Australia" target="_blank" rel="noopener"><i class="fab fa-google"></i> Add to Google Calendar</a>
+          <a href="https://neurips.cc/virtual/2026/poster/151364" target="_blank">NeurIPS page <i class="fas fa-external-link-alt" style="font-size: 0.7rem;"></i></a>
+          <a href="https://arxiv.org/abs/2609.38829" target="_blank">Paper <i class="fas fa-external-link-alt" style="font-size: 0.7rem;"></i></a>
+        </p>
+      </div>
+
+      <section style="margin-top: 4rem; border-top: 1px solid var(--border-color); padding-top: 2rem;">
+        <h3 class="title is-4" style="margin-bottom: 1rem;">About Omni Language AI Research</h3>
+        <p>
+          Omni Language AI Research (OLAResearch) builds scalable, multilingual and multimodal AI systems for real-world use. We work where deep
+          learning, linguistics and healthcare meet, with a focus on closing the gap between high-resource and
+          low-resource languages so that advanced AI is open to everyone. We work with
+          <a href="https://www.ellisinstitute.fi" target="_blank">ELLIS Institute Finland</a> and
+          <a href="https://turkunlp.org" target="_blank">TurkuNLP</a> at the
+          <a href="https://www.utu.fi/en" target="_blank">University of Turku</a>.
+        </p>
+        <p>
+          Our research directions include <a href="../research/mnemosyne.html">Mnemosyne: memory for LLMs and
+          agents</a>, where the frozen-memory paper belongs, as well as
+          <a href="../research/multilingual-nlp.html">multilingual NLP</a> and
+          <a href="../research/ai4health.html">AI for health</a>.
+        </p>
+        <ul class="info-list" style="margin-top: 1.25rem;">
+          <li><a href="../about.html">About us</a></li>
+          <li><a href="../research/">All research directions</a></li>
+          <li><a href="../publications.html">All publications</a></li>
+          <li><a href="https://github.com/OLAResearch" target="_blank">Code on GitHub</a> and
+            <a href="https://huggingface.co/OLAResearchX" target="_blank">models on Hugging Face</a></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div>&copy; 2026 Omni Language AI Research.</div>
+    <div class="footer-logo-container">
+      <a href="https://turkunlp.org" target="_blank"><img src="../images/logos/turkunlp.png" alt="TurkuNLP"
+          class="footer-logo" title="TurkuNLP"></a>
+      <a href="https://www.ellisinstitute.fi" target="_blank"><img
+          src="../images/logos/ellis-logo_horizontal_black_2023-FINLAND.png" alt="ELLIS Institute Finland"
+          class="footer-logo" title="ELLIS Institute Finland"></a>
+      <a href="https://www.utu.fi/en" target="_blank"><img src="../images/logos/UTU_logo_EN_RGB.png"
+          alt="University of Turku" class="footer-logo" title="University of Turku"></a>
+    </div>
+    <a href="https://github.com/OLAResearch"
+      style="color: inherit; font-size: 1.5rem; transition: var(--transition-smooth);"><i class="fab fa-github"></i></a>
+  </footer>
+
+
+  <script>
+    (function () {
+      var svg = document.getElementById('kchart-svg');
+      if (!svg) return;
+      var NS = 'http://www.w3.org/2000/svg';
+      var slider = document.getElementById('kchart-c');
+      var cval = document.getElementById('kchart-cval');
+      var readout = document.getElementById('kchart-readout');
+      var tip = document.getElementById('kchart-tip');
+      var tbody = document.getElementById('kchart-tbody');
+      var W = 720, H = 320, m = { l: 48, r: 150, t: 16, b: 40 };
+      var KMAX = 32, YMAX = 12;
+      var x = function (k) { return m.l + (k - 1) / (KMAX - 1) * (W - m.l - m.r); };
+      var y = function (v) { return H - m.b - Math.min(v, YMAX) / YMAX * (H - m.t - m.b); };
+      var keff = function (k, c) { return k / (1 + (k - 1) * c); };
+      function el(tag, attrs, parent) {
+        var e = document.createElementNS(NS, tag);
+        for (var a in attrs) e.setAttribute(a, attrs[a]);
+        (parent || svg).appendChild(e);
+        return e;
+      }
+
+      // Static frame: grid, axes
+      [0, 3, 6, 9, 12].forEach(function (v) {
+        el('line', { class: 'k-grid', x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) });
+        el('text', { class: 'k-axis', x: m.l - 10, y: y(v) + 4, 'text-anchor': 'end' }).textContent = v;
+      });
+      [1, 4, 8, 16, 24, 32].forEach(function (k) {
+        el('text', { class: 'k-axis', x: x(k), y: H - m.b + 20, 'text-anchor': 'middle' }).textContent = k;
+      });
+      el('text', { class: 'k-axis', x: (m.l + W - m.r) / 2, y: H - 4, 'text-anchor': 'middle' }).textContent = 'Sampled paths K';
+      var yt = el('text', { class: 'k-axis', transform: 'translate(14,' + ((m.t + H - m.b) / 2) + ') rotate(-90)', 'text-anchor': 'middle' });
+      yt.textContent = 'Effective independent paths';
+
+      var defs = el('defs', {});
+      var cp = el('clipPath', { id: 'kchart-clip' }, defs);
+      el('rect', { x: m.l, y: m.t - 2, width: W - m.l - m.r, height: H - m.t - m.b + 2 }, cp);
+
+      var ref = el('path', { class: 'k-ref', 'clip-path': 'url(#kchart-clip)',
+        d: 'M' + x(1) + ',' + y(1) + ' L' + x(YMAX) + ',' + y(YMAX) });
+      el('text', { class: 'k-lab muted', x: x(YMAX) + 6, y: y(YMAX) + 14 }).textContent = 'independent';
+      var ceil = el('line', { class: 'k-ceil', x1: m.l, x2: W - m.r });
+      var ceilLab = el('text', { class: 'k-lab muted', x: W - m.r + 8 });
+      var main = el('path', { class: 'k-main' });
+      var endLab = el('text', { class: 'k-lab', x: W - m.r + 8 });
+      var cross = el('line', { class: 'k-cross', y1: m.t, y2: H - m.b, visibility: 'hidden' });
+      var marker = el('circle', { class: 'k-marker', r: 5, visibility: 'hidden' });
+      var hit = el('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent' });
+
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var first = true;
+
+      function draw() {
+        var c = parseFloat(slider.value);
+        cval.textContent = c.toFixed(2);
+        var d = '';
+        for (var k = 1; k <= KMAX; k += 0.25) d += (d ? ' L' : 'M') + x(k).toFixed(1) + ',' + y(keff(k, c)).toFixed(1);
+        main.setAttribute('d', d);
+        var cy = y(1 / c);
+        ceil.setAttribute('y1', cy); ceil.setAttribute('y2', cy);
+        ceilLab.setAttribute('y', cy - 6);
+        ceilLab.textContent = 'ceiling 1/c = ' + (1 / c).toFixed(1);
+        var k32 = keff(KMAX, c);
+        endLab.setAttribute('y', Math.max(y(k32) + 16, cy + 16));
+        endLab.textContent = 'K = 32: ' + k32.toFixed(1);
+        // smallest K reaching 90% of the ceiling: K/(1+(K-1)c) >= 0.9/c  ->  K >= 9(1-c)/c
+        var k90 = Math.max(1, Math.ceil(9 * (1 - c) / c - 1e-9));
+        readout.innerHTML = 'At <em>c</em> = ' + c.toFixed(2) + ', 32 paths are worth <strong>' + k32.toFixed(1) +
+          '</strong> independent votes (' + Math.round(k32 * c * 100) + '% of the ceiling). ' +
+          (k90 <= KMAX ? 'About <strong>' + k90 + '</strong> paths already reach 90% of it.'
+                       : 'Even 32 paths stay below 90% of it.');
+        tbody.innerHTML = [1, 2, 4, 8, 16, 32].map(function (k) {
+          var v = keff(k, c);
+          return '<tr><td>' + k + '</td><td>' + v.toFixed(2) + '</td><td>' + Math.round(v * c * 100) + '%</td></tr>';
+        }).join('');
+        if (first && !reduce) {
+          var len = main.getTotalLength();
+          main.style.strokeDasharray = len;
+          main.style.strokeDashoffset = len;
+          main.getBoundingClientRect();
+          main.style.transition = 'stroke-dashoffset 1.6s cubic-bezier(0.16, 1, 0.3, 1)';
+          main.style.strokeDashoffset = 0;
+          setTimeout(function () { main.style.strokeDasharray = ''; main.style.transition = ''; }, 1700);
+        }
+        first = false;
+      }
+
+      function hover(evt) {
+        var pt = svg.createSVGPoint();
+        pt.x = evt.clientX; pt.y = evt.clientY;
+        var p = pt.matrixTransform(svg.getScreenCTM().inverse());
+        var k = Math.round(1 + (p.x - m.l) / (W - m.l - m.r) * (KMAX - 1));
+        k = Math.max(1, Math.min(KMAX, k));
+        var c = parseFloat(slider.value), v = keff(k, c);
+        cross.setAttribute('x1', x(k)); cross.setAttribute('x2', x(k));
+        marker.setAttribute('cx', x(k)); marker.setAttribute('cy', y(v));
+        cross.setAttribute('visibility', 'visible'); marker.setAttribute('visibility', 'visible');
+        tip.innerHTML = '<strong>K = ' + k + '</strong><br>Effective paths: ' + v.toFixed(2) +
+          '<br>If independent: ' + k + '<br>Share of ceiling: ' + Math.round(v * c * 100) + '%';
+        var box = svg.getBoundingClientRect(), scale = box.width / W;
+        var left = x(k) * scale + 14;
+        if (left > box.width - 170) left = x(k) * scale - 170;
+        tip.style.left = left + 'px';
+        tip.style.top = Math.max(0, y(v) * scale - 30) + 'px';
+        tip.style.display = 'block';
+      }
+      function leave() {
+        cross.setAttribute('visibility', 'hidden'); marker.setAttribute('visibility', 'hidden');
+        tip.style.display = 'none';
+      }
+      hit.addEventListener('mousemove', hover);
+      hit.addEventListener('mouseleave', leave);
+      slider.addEventListener('input', draw);
+      draw();
+    })();
+  </script>
+</body>
+
+</html>

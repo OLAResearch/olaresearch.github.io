@@ -7,12 +7,16 @@
   <title>404 Not Found - Omni Language AI Research</title>
 
   <script>
-    // Project pages moved under /projects/ — forward old URLs to the new location.
+    // Research pages moved: first to /projects/, then /projects/ was renamed
+    // /research/. Forward old URLs to the current location.
     (function () {
-      var moved = /^\/(ai-mh\.html|ai4health\.html|fine-health-foundry\.html|multilingual-nlp\.html|nlp4health\.html)$/;
       var path = window.location.pathname;
+      var rest = window.location.search + window.location.hash;
+      var moved = /^\/(ai-mh\.html|ai4health\.html|fine-health-foundry\.html|multilingual-nlp\.html|nlp4health\.html)$/;
       if (moved.test(path)) {
-        window.location.replace('/projects' + path + window.location.search + window.location.hash);
+        window.location.replace('/research' + path + rest);
+      } else if (/^\/projects(\/|$)/.test(path)) {
+        window.location.replace(path.replace(/^\/projects/, '/research') + rest);
       }
     })();
   </script>
@@ -144,7 +148,7 @@
     </div>
     <div class="navbar-menu">
       <a class="navbar-item" href="/about.html">About</a>
-      <a class="navbar-item" href="/index.html#projects">Projects</a>
+      <a class="navbar-item" href="/index.html#research">Research</a>
       <a class="navbar-item" href="/index.html#papers">Publications</a>
       <a class="navbar-item" href="/index.html#people">People</a>
       <a class="navbar-item" href="/seminar/index.html">Seminars</a>
