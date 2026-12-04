@@ -41,6 +41,7 @@
 
   <!-- News -->
   <url><loc>https://www.olaresearch.org/news/</loc><priority>0.7</priority></url>
+  <url><loc>https://www.olaresearch.org/news/neurips-2026.html</loc><priority>0.7</priority></url>
   <url><loc>https://www.olaresearch.org/news/job-openings-foundation-health-models.html</loc><priority>0.7</priority></url>
   <url><loc>https://www.olaresearch.org/news/psydefdetect.html</loc><priority>0.7</priority></url>
   <url><loc>https://www.olaresearch.org/news/fineopus-lingua.html</loc><priority>0.7</priority></url>

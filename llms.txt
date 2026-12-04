@@ -165,6 +165,7 @@ TurkuNLP Research Seminar, co-organized by OLAResearch and TurkuNLP, open to eve
 
 Full list: https://www.olaresearch.org/news/
 
+*   **[Portable Memory for LLMs and Why Majority Voting Plateaus: Omni Language AI Research at NeurIPS 2026](https://www.olaresearch.org/news/neurips-2026.html)** (December 4, 2026): Two NeurIPS 2026 posters at ICC Sydney, Hall 1-4. Frozen Memory Is Not Enough (Poster Session 2, Tue Dec 8, #S4422): a frozen Engram-style memory moves across LLMs when a target-side reader is trained. Diversity Combining for Multi-Path LLM Reasoning (Poster Session 5, Thu Dec 10, #S4219): path correlation caps the gains of self-consistency; Adaptive-K picks the number of paths from a four-path pilot.
 *   **[ELLIS PhD Program: Call for Applications 2026](https://www.olaresearch.org/news/ellis-phd-program.html)** (October 31, 2026): The ELLIS PhD Program pairs PhD students with two co-supervisors at leading European institutions, for a start in 2027. Applications close on October 31, 2026 (AoE).
 *   **[Job Openings: ELLIS Institute Finland PhD & Postdoc Recruitment Autumn 2026](https://www.olaresearch.org/news/ellis-recruitment-autumn-2026.html)** (August 23, 2026): Job openings for PhD and Postdoc researchers, and an Entrepreneurial Postdoc at ELLIS Institute Finland.
 *   **[Call for Papers: MultiPsyche Workshop at AACL-IJCNLP 2026](https://www.olaresearch.org/news/multipsyche-aacl-2026.html)** (August 14, 2026): The First Workshop on Multimodal, Multilingual, and Multicultural Mental Health and Psychotherapy.
