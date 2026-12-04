@@ -83,6 +83,18 @@ const normalizePath = (path) => {
   return p;
 };
 
+/* Scripts inserted with innerHTML never execute. A page that needs its own
+   script after an in-site navigation marks it with data-spa-run; the router
+   swaps each one for a fresh <script> element so the browser runs it. */
+function runPageScripts() {
+  document.querySelectorAll('script[data-spa-run]').forEach((old) => {
+    const s = document.createElement('script');
+    Array.from(old.attributes).forEach((a) => s.setAttribute(a.name, a.value));
+    s.textContent = old.textContent;
+    old.replaceWith(s);
+  });
+}
+
 /* Modern UX View Transitions SPA Router */
 const handleNavigation = async (url, hash = '') => {
   if (!document.startViewTransition) {
@@ -114,6 +126,7 @@ const handleNavigation = async (url, hash = '') => {
         window.scrollTo(0, 0);
       }
       if (typeof initMermaid === 'function') initMermaid();
+      runPageScripts();
     });
   } catch (err) {
     console.error('Navigation transition failed:', err);
