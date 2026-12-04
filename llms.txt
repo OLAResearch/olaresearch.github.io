@@ -82,6 +82,12 @@ Advancing clinical information management through automated medical coding, pati
     *   *Links*: [Paper URL](https://arxiv.org/abs/2609.25853) | [Code](https://github.com/OLAResearch/ATHENA) | [Models](https://huggingface.co/collections/OLAResearchX/memoryathena) | [Dataset](https://huggingface.co/datasets/OLAResearchX/MemoryATHENA)
     *   *Summary*: A memory interface with three pathways (direct Engram retrieval, generation from retrieved Engram cues, and generation from backbone states) plus a lightweight causal routing head that learns when generated memory should modify the direct retrieval pathway, raising the five-task QA average from 37.65 to 39.28.
 
+*   **[Learning Along the Way: Student-State Supervision for Interactive Gigapixel Pathology Image Reasoning](https://www.olaresearch.org/STAGER/)**
+    *   *Authors*: Yicong Wu, Mingyuan Li, Hans Moen, Shaoxiong Ji
+    *   *Venue*: Preprint / arXiv 2612.05599
+    *   *Links*: [Paper URL](https://arxiv.org/abs/2612.05599) | [Code](https://github.com/OLAResearch/STAGER) | [Models](https://huggingface.co/collections/OLAResearchX/stager)
+    *   *Summary*: Introduces STAGER, a student-state-aligned training framework for interactive whole-slide image (WSI) reasoning. A frozen pathology vision-language retriever (CONCH) maps natural-language evidence requests to high-resolution patches, and a stronger teacher labels the states visited by the student's own rollouts instead of the student imitating complete teacher trajectories, followed by outcome-based GRPO. On MultiPathQA, student-state supervision outperforms teacher-trajectory imitation for 9B and 4B students, and the best Qwen3.5-9B run reaches 44.77% Macro accuracy (3-seed mean 41.38%; 35.25% untuned), comparable to an unadapted 35B agent (44.99%).
+
 *   **[Test-Time Scaling of Reasoning Models for Machine Translation](https://www.olaresearch.org/TTS4MT/)**
     *   *Authors*: Zihao Li, Shaoxiong Ji, Jörg Tiedemann
     *   *Venue*: EACL 2026 (Long Papers)

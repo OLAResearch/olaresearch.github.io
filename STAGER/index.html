@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+    content="STAGER: student-state supervision for interactive gigapixel pathology image reasoning. Teacher guidance is aligned to the states a student agent actually visits.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta property="og:title" content="Learning Along the Way: Student-State Supervision for Interactive Gigapixel Pathology Image Reasoning">
+  <meta property="og:description"
+    content="STAGER aligns teacher guidance with student-visited multimodal states and refines the policy with outcome-based GRPO for interactive whole-slide image reasoning.">
+  <meta property="og:image" content="https://www.olaresearch.org/STAGER/overview.png">
+  <meta property="og:url" content="https://www.olaresearch.org/STAGER/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OLA Research">
+  <title>STAGER: Student-State Supervision for Interactive Gigapixel Pathology Image Reasoning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Castoro:ital@0;1&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  <script src="../static/js/theme.js"></script>
+  <link rel="stylesheet" href="../static/css/index.css">
+  <link rel="icon" href="../images/logos/olaresearch.svg">
+
+  <style>
+    @media (max-width: 768px) {
+      .navbar-menu {
+        display: flex !important;
+        gap: 1.5rem;
+      }
+    }
+
+    /* Page-specific components; shared styles come from static/css/index.css */
+    .paper-content section { margin: 0 0 6rem; }
+    .paper-content h2 { margin: 0 0 2rem; font-size: 1.5rem; }
+    .paper-content h3 { margin: 0 0 1.2rem; font-size: 1.3rem; }
+
+    .figure-frame { margin: 0 0 6rem; }
+    .figure-frame img { width: 100%; border: 1px solid var(--border-color); border-radius: 8px; background: var(--figure-bg); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
+    .figure-frame figcaption { margin-top: 1rem; color: var(--text-secondary); font-size: 0.85rem; line-height: 1.5; }
+    .figure-frame figcaption a { color: var(--accent-earth); }
+    .figure-frame.is-inline { margin: 2.5rem 0 2rem; }
+    .figure-frame.case-figure { margin-top: 0; }
+
+    .paper-content .section-label { margin: 0 0 0.7rem; color: var(--accent-sage); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+
+
+
+
+    .results-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 2rem 0 3rem; }
+    .result-stat { padding: 1.65rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--surface-color); }
+    .result-stat .value { display: block; color: var(--accent-earth); font-family: var(--font-serif); font-size: 2rem; }
+    .result-stat .kicker { display: block; margin-top: 0.35rem; color: var(--text-primary); font-size: 0.9rem; font-weight: 500; }
+    .result-stat .label { display: block; margin-top: 0.4rem; color: var(--text-secondary); font-size: 0.82rem; line-height: 1.45; }
+
+    .table-wrap { margin: 1.4rem 0 3rem; overflow-x: auto; border: 1px solid var(--border-color); border-radius: 8px; background: var(--surface-color); }
+    .table-wrap table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 0.82rem; }
+    .table-wrap.is-compact table { min-width: 520px; }
+    .table-wrap th, .table-wrap td { padding: 0.85rem 0.9rem; border-bottom: 1px solid var(--border-color); text-align: left; vertical-align: top; }
+    .table-wrap th { color: var(--accent-sage); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+    .table-wrap td.num, .table-wrap th.num { text-align: right; white-space: nowrap; }
+    .table-wrap tr:last-child td { border-bottom: 0; }
+    .table-wrap td:first-child { color: var(--text-primary); font-family: var(--font-serif); font-size: 0.94rem; white-space: nowrap; }
+    .table-wrap tr.group-row td { padding: 0.6rem 0.9rem; background: var(--table-head-bg); color: var(--text-secondary); font-family: var(--font-sans); font-size: 0.72rem; font-style: italic; letter-spacing: 0.02em; }
+    .table-wrap tr.is-ours td { background: rgba(179, 147, 113, 0.07); }
+    .table-wrap .sd { color: var(--text-secondary); font-size: 0.72rem; }
+    .highlight { color: var(--accent-earth); font-weight: 600; }
+    .paper-content .table-note { margin: -2rem 0 1.2rem; font-size: 0.82rem; }
+    .paper-content .table-lead { margin: 0 0 0; font-size: 0.82rem; }
+
+
+    .run-badge { display: block; width: max-content; margin-top: 0.35rem; padding: 0.1rem 0.45rem; border: 1px solid var(--accent-earth); border-radius: 999px; color: var(--accent-earth); font-family: var(--font-sans); font-size: 0.62rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .table-wrap.is-narrow table { min-width: 0; }
+    .table-details { margin: 0; }
+    .table-details summary { cursor: pointer; color: var(--accent-earth); font-size: 0.85rem; font-weight: 500; }
+    .table-details summary:hover { color: var(--text-primary); }
+    .table-details[open] .table-wrap { margin-bottom: 0; }
+
+    /* ---------- Results: TT vs SS dot plot ---------- */
+    /* series colours validated (contrast, CVD, normal-vision separation, chroma) against both surfaces */
+    .ss-chart { --c-tt: #b47f3f; --c-ss: #00806a; margin: 0 0 2.5rem; padding: 1.25rem 1.25rem 1rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--surface-color); }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ss-chart { --c-tt: #b9843f; --c-ss: #2f9a80; } }
+    :root[data-theme="dark"] .ss-chart { --c-tt: #b9843f; --c-ss: #2f9a80; }
+    .ss-chart-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1.5rem; }
+    .ss-chart-head strong { color: var(--text-primary); font-family: var(--font-serif); font-size: 1.08rem; font-weight: 400; }
+    .ss-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; margin: 0; padding: 0; list-style: none; color: var(--text-secondary); font-size: 0.78rem; }
+    .ss-legend li { display: inline-flex; align-items: center; gap: 0.4rem; }
+    .ss-legend .key { width: 10px; height: 10px; border-radius: 50%; }
+    .ss-legend .key.tt { background: var(--c-tt); }
+    .ss-legend .key.ss { background: var(--c-ss); }
+    .ss-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1.5rem; margin-top: 0.5rem; }
+    .chart-svg { display: block; width: 100%; height: auto; font-family: var(--font-sans); overflow: visible; }
+    .chart-svg .panel-title { fill: var(--text-primary); font-family: var(--font-serif); font-size: 15px; }
+    .chart-svg .tick, .chart-svg .ref-label { fill: var(--text-secondary); font-size: 11px; }
+    .chart-svg .row-label { fill: var(--text-secondary); font-size: 12px; }
+    .chart-svg .grid { stroke: var(--border-color); stroke-width: 1; }
+    .chart-svg .untuned { stroke: var(--text-secondary); stroke-width: 1.2; stroke-dasharray: 3 4; }
+    .chart-svg .whisker { stroke-width: 2; stroke-linecap: round; }
+    .chart-svg .pt.tt .whisker { stroke: var(--c-tt); }
+    .chart-svg .pt.ss .whisker { stroke: var(--c-ss); }
+    .chart-svg .dot { stroke: var(--surface-color); stroke-width: 2; transition: r 0.15s ease; }
+    .chart-svg .pt.tt .dot { fill: var(--c-tt); }
+    .chart-svg .pt.ss .dot { fill: var(--c-ss); }
+    .chart-svg .pt-val { fill: var(--text-primary); font-size: 11.5px; font-weight: 500; }
+    .chart-svg .hit { fill: transparent; }
+    .chart-svg .pt { cursor: default; outline: none; }
+    .chart-svg .pt:hover .dot, .chart-svg .pt:focus-visible .dot { r: 8; }
+    .paper-content .ss-chart-note { margin: 0.6rem 0 0; color: var(--text-secondary); font-size: 0.78rem; line-height: 1.5; }
+    .table-details.is-inside { margin: 0.75rem 0 0; }
+    .table-details.is-inside .table-wrap { margin: 0.8rem 0 0; }
+    .table-details > .table-lead { margin-top: 1rem; }
+
+    .highlight-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 0 0 0.8rem; padding: 0; list-style: none; }
+    .paper-content .highlight-note { margin: 0 0 3rem; color: var(--text-secondary); font-size: 0.78rem; }
+    .highlight-grid li { padding: 1.4rem 1.5rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--surface-color); }
+    .paper-content .highlight-grid h3 { margin: 0 0 0.5rem; font-size: 1.05rem; line-height: 1.35; }
+    .paper-content .highlight-grid p { margin: 0; font-size: 0.88rem; line-height: 1.55; }
+
+
+    .funding-logos { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.75rem; margin: 1.5rem 0 1rem; padding: 1.1rem 1.5rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--surface-color); }
+    .funding-logos a { display: flex; align-items: center; }
+    .funding-logos img { width: auto; object-fit: contain; }
+    .paper-content .funding-note { color: var(--text-secondary); font-size: 0.78rem; line-height: 1.5; }
+
+    /* ---------- Method animation: teacher vs. student trajectories ---------- */
+    .traj-demo {
+      --traj-teacher: var(--accent-earth);
+      --traj-student: var(--accent-sage);
+      --traj-gap: #c0785f;
+      margin: 2.5rem 0 2.5rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--surface-color);
+      overflow: hidden;
+    }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .traj-demo { --traj-gap: #d99479; } }
+    :root[data-theme="dark"] .traj-demo { --traj-gap: #d99479; }
+
+    .traj-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--border-color); }
+    .traj-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 0; padding: 0; list-style: none; color: var(--text-secondary); font-size: 0.78rem; }
+    .traj-legend li { display: inline-flex; align-items: center; gap: 0.45rem; }
+    .traj-legend .sw { display: inline-block; width: 18px; height: 0; border-top: 2.5px solid; }
+    .traj-legend .sw.teacher { border-color: var(--traj-teacher); }
+    .traj-legend .sw.student { border-color: var(--traj-student); }
+    .traj-legend .sw.guide { border-top-style: dashed; border-color: var(--traj-teacher); }
+    .traj-play { flex: none; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.4rem 0.85rem; border: 1px solid var(--border-color); border-radius: 999px; background: transparent; color: var(--text-secondary); font: 500 0.75rem var(--font-sans); cursor: pointer; transition: border-color 0.2s, color 0.2s; }
+    .traj-play:hover, .traj-play:focus-visible { border-color: var(--accent-earth); color: var(--text-primary); }
+
+    .traj-stage { padding: 0.5rem 0.75rem 0; }
+    .traj-svg { display: block; width: 100%; height: auto; font-family: var(--font-sans); }
+    .traj-svg text { fill: var(--text-primary); font-size: 15px; }
+    .traj-svg .t-muted { fill: var(--text-secondary); font-size: 12.5px; letter-spacing: 0.02em; }
+    .traj-svg .t-band { fill: var(--text-secondary); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+    .traj-svg .t-math { font-family: var(--font-serif); font-style: italic; font-size: 17px; }
+    .traj-svg .t-math .up { font-style: normal; }
+    .traj-svg .show-sm { display: none; }
+    .traj-svg .band { stroke: none; }
+    .traj-svg .band.teacher { fill: var(--traj-teacher); opacity: 0.07; }
+    .traj-svg .band.student { fill: var(--traj-student); opacity: 0.09; }
+
+    /* trajectories: drawn with stroke-dashoffset (pathLength = 1) */
+    .traj-svg .path { fill: none; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 1.02; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.35s ease, opacity 0.35s ease; }
+    .traj-svg .path.teacher { stroke: var(--traj-teacher); }
+    .traj-svg .path.student { stroke: var(--traj-student); }
+
+    .traj-svg .pill { fill: var(--surface-color); stroke-width: 2.5; }
+    /* dotted s3 -> answer segment: the intermediate turns are omitted */
+    .traj-svg .tail { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 0 9; opacity: 0; transition: opacity 0.3s ease; }
+    .traj-svg .tail.teacher { stroke: var(--traj-teacher); }
+    .traj-svg .tail.student { stroke: var(--traj-student); }
+    /* the newest patch of each state slides from the stack onto the top */
+    .traj-svg .tile.fresh { opacity: 0; transform: translate(-9px, -9px) scale(0.86); transform-box: fill-box; transform-origin: center; transition: opacity 0.25s ease, transform 0.25s ease; }
+    .traj-svg .tile .frame { fill: none; stroke-width: 2.5; }
+    .traj-svg .tile.back .frame { stroke: var(--border-color); stroke-width: 1.5; }
+    .traj-svg .node.teacher .pill, .traj-svg .node.teacher .tile:not(.back) .frame { stroke: var(--traj-teacher); }
+    .traj-svg .node.student .pill, .traj-svg .node.student .tile:not(.back) .frame { stroke: var(--traj-student); }
+    .traj-svg .node.start .frame { stroke: var(--text-secondary); }
+    .traj-svg .qbadge circle { fill: var(--text-secondary); stroke: var(--surface-color); stroke-width: 2; }
+    .traj-svg .qbadge text { fill: var(--surface-color); font-size: 13px; font-weight: 600; }
+
+    /* elements that pop in; --d sets a per-element delay (seconds) */
+    .traj-svg .pop { opacity: 0; transform: scale(0.6); transform-box: fill-box; transform-origin: center; transition: opacity 0.3s ease, transform 0.3s ease; }
+    .traj-svg .fade { opacity: 0; transition: opacity 0.3s ease; }
+
+    .traj-svg .tag rect { stroke-width: 1.5; }
+    .traj-svg .tag.teacher rect { fill: var(--surface-color); stroke: var(--traj-teacher); }
+    .traj-svg .tag.teacher text { fill: var(--traj-teacher); }
+    .traj-svg .tag.guided rect { fill: var(--traj-teacher); stroke: var(--traj-teacher); }
+    .traj-svg .tag.guided text { fill: var(--surface-color); }
+    .traj-svg .qmark circle { fill: var(--traj-gap); }
+    .traj-svg .qmark text { fill: #fff; font-size: 14px; font-weight: 600; }
+    .traj-svg .gap line { stroke: var(--traj-gap); stroke-width: 1.5; stroke-dasharray: 3 4; }
+    .traj-svg .gap text { fill: var(--traj-gap); }
+    .traj-svg .gap polygon { fill: var(--traj-gap); }
+    .traj-svg .guide-line { stroke: var(--traj-teacher); stroke-width: 1.8; stroke-dasharray: 5 5; fill: none; }
+    .traj-svg .guide-head { fill: var(--traj-teacher); }
+    .traj-svg .teacher-box rect { fill: var(--surface-color); stroke: var(--traj-teacher); stroke-width: 2; }
+    .traj-svg .ghost path { fill: none; stroke: var(--text-secondary); stroke-width: 1.8; stroke-dasharray: 3 5; }
+    .traj-svg .ghost text { fill: var(--text-secondary); }
+    .traj-svg .ghost .x { stroke: var(--traj-gap); stroke-width: 2.4; stroke-linecap: round; }
+
+    /* phase 1 — teacher trajectory (TT) */
+    .traj-demo[data-phase="1"] .path.teacher { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 0.8s cubic-bezier(0.37, 0, 0.63, 1) calc(var(--d) * 1s), opacity 0s linear calc(var(--d) * 1s); }
+    .traj-demo[data-phase="1"] .ph1 { opacity: 1; transform: none; transition-delay: calc(var(--d, 0) * 1s); }
+    .traj-demo[data-phase="1"] .tail.teacher { opacity: 1; transition-delay: calc(var(--d) * 1s); }
+
+    /* phase 2 — student rollout and the state mismatch */
+    .traj-demo[data-phase="2"] .path.teacher { stroke-dashoffset: 0; opacity: 0.28; }
+    .traj-demo[data-phase="2"] .node.teacher { opacity: 0.28; transform: none; }
+    .traj-demo[data-phase="2"] .tail.teacher { opacity: 0.28; }
+    .traj-demo:is([data-phase="2"], [data-phase="3"]) .path.student { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 0.8s cubic-bezier(0.37, 0, 0.63, 1) calc(var(--d) * 1s), opacity 0s linear calc(var(--d) * 1s); }
+    .traj-demo[data-phase="2"] .ph2 { opacity: 1; transform: none; transition-delay: calc(var(--d, 0) * 1s); }
+
+    /* phase 3 — STAGER: teacher labels student-visited states */
+    .traj-demo[data-phase="3"] .path.teacher { stroke-dashoffset: 0; opacity: 0.08; }
+    .traj-demo[data-phase="3"] .node.teacher { opacity: 0.08; transform: none; }
+    .traj-demo[data-phase="3"] .tail.teacher { opacity: 0.08; }
+    .traj-demo:is([data-phase="2"], [data-phase="3"]) .tail.student { opacity: 1; transition: opacity 0.4s ease calc(var(--d) * 1s); }
+
+    /* newest patch lands slowly (~1.2 s) 0.25 s after its stack appears, then its frame pulses once;
+       the next edge only starts drawing after it has settled (see the --d timeline in the SVG).
+       Teacher: animates on entering phase 1, stays (faded with its node) in phase 2,
+       hidden in phase 3 so the 3 -> 1 loop replays it. Student: animates on entering 2. */
+    .traj-demo:is([data-phase="1"], [data-phase="2"]) .node.teacher .tile.fresh,
+    .traj-demo:is([data-phase="2"], [data-phase="3"]) .node.student .tile.fresh {
+      opacity: 1; transform: none;
+      transition: opacity 0.7s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: calc((var(--d) + 0.25) * 1s);
+    }
+    .traj-demo:is([data-phase="1"], [data-phase="2"]) .node.teacher .tile.fresh .frame,
+    .traj-demo:is([data-phase="2"], [data-phase="3"]) .node.student .tile.fresh .frame {
+      animation: traj-land 0.8s ease-out calc((var(--d) + 1.45) * 1s) 1 both;
+    }
+    @keyframes traj-land { 0%, 100% { stroke-width: 2.5; } 40% { stroke-width: 6; } }
+    .traj-demo[data-phase="3"] .ph3 { opacity: 1; transform: none; transition-delay: calc(var(--d, 0) * 1s); }
+    .traj-demo[data-phase="3"] .teacher-box rect { animation: traj-pulse 2.4s ease-in-out 0.4s 2; }
+    @keyframes traj-pulse { 50% { stroke-width: 4; } }
+
+    .traj-caption { margin: 0; padding: 0.85rem 1.25rem; border-top: 1px solid var(--border-color); color: var(--text-secondary); font-size: 0.8rem; line-height: 1.5; }
+    .traj-steps { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--border-color); }
+    .traj-step { position: relative; padding: 1.2rem 1.25rem 1.35rem; border: 0; border-right: 1px solid var(--border-color); background: transparent; color: var(--text-secondary); font: inherit; text-align: left; cursor: pointer; transition: background 0.3s ease, color 0.3s ease; }
+    .traj-step:last-child { border-right: 0; }
+    .traj-step::before { content: ""; position: absolute; top: -1px; left: 0; width: 100%; height: 2px; background: var(--accent-earth); transform: scaleX(0); transform-origin: left; }
+    .traj-step[aria-pressed="true"] { background: var(--subtle-bg); color: var(--text-primary); }
+    .traj-step[aria-pressed="true"]::before { transform: scaleX(1); transition: transform 0.4s ease; }
+    .traj-demo.is-playing .traj-step[aria-pressed="true"]::before { transform: scaleX(1); transition: transform var(--traj-dwell, 6s) linear; }
+    .traj-demo.is-playing .traj-step.is-entering::before { transform: scaleX(0); transition: none; }
+    .traj-step:hover { color: var(--text-primary); }
+    .traj-step:focus-visible { outline: 2px solid var(--accent-earth); outline-offset: -2px; }
+    .traj-step .num { display: block; margin-bottom: 0.35rem; color: var(--accent-earth); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em; }
+    .traj-step .ttl { display: block; margin-bottom: 0.4rem; color: var(--text-primary); font-family: var(--font-serif); font-size: 1.02rem; line-height: 1.3; }
+    .traj-step .txt { display: block; font-size: 0.84rem; line-height: 1.5; }
+    .traj-step .eq { display: block; margin-top: 0.6rem; color: var(--text-primary); font-family: var(--font-serif); font-size: 0.88rem; }
+    .traj-step .eq sub, .traj-step .eq sup { font-size: 0.68em; }
+
+    /* applied for one style flush before phase 1 replays, so everything snaps back to undrawn */
+    .traj-demo.traj-reset .traj-svg *, .traj-demo.traj-reset .traj-svg *::before { transition: none !important; animation: none !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .traj-svg *, .traj-step::before { transition: none !important; animation: none !important; }
+    }
+
+    @media (max-width: 768px) {
+      .results-summary { grid-template-columns: 1fr; }
+      .ss-panels, .highlight-grid { grid-template-columns: 1fr; }
+        .paper-content section { margin-bottom: 4.5rem; }
+      .traj-head { flex-direction: column; align-items: flex-start; }
+      .traj-steps { grid-template-columns: 1fr; }
+      .traj-step { border-right: 0; border-bottom: 1px solid var(--border-color); }
+      .traj-step:last-child { border-bottom: 0; }
+      .traj-step:not([aria-pressed="true"]) .txt, .traj-step:not([aria-pressed="true"]) .eq { display: none; }
+      .traj-stage { padding: 0.25rem 0.25rem 0; }
+      /* the SVG scales down on phones; enlarge labels in user units to stay legible */
+      .traj-svg text { font-size: 20px; }
+      .traj-svg .t-math { font-size: 23px; }
+      .traj-svg .t-muted { font-size: 16px; }
+      .traj-svg .t-band { font-size: 15px; }
+      .traj-svg .hide-sm { display: none; }
+      .traj-svg .show-sm { display: inline; }
+    }
+  </style>
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-5LHSMW4F3Y"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-5LHSMW4F3Y');
+  </script>
+</head>
+
+<body>
+  <nav class="navbar" role="navigation">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="https://www.olaresearch.org/">
+        <img src="../images/logos/olaresearch.svg" alt="OLAR Home" style="height: 2rem;">
+      </a>
+    </div>
+    <div class="navbar-menu">
+      <a class="navbar-item" href="https://www.olaresearch.org/publications.html" style="display: flex; align-items: center; gap: 0.5rem; font-weight: 500;"><i class="fas fa-arrow-left"></i> Back to Publications</a>
+    </div>
+  </nav>
+
+  <header class="paper-hero">
+    <h1 class="title is-1 paper-title-small">Learning Along the Way: Student-State Supervision for Interactive Gigapixel Pathology Image Reasoning</h1>
+
+    <div class="paper-meta">
+      <div class="meta-item"><span class="meta-label">Authors</span><span class="meta-value">Yicong Wu, Mingyuan Li, Hans Moen, Shaoxiong Ji</span></div>
+      <div class="meta-item"><span class="meta-label">Venue</span><span class="meta-value">Preprint</span></div>
+      <div class="meta-item"><span class="meta-label">Date</span><span class="meta-value">December 2026</span></div>
+    </div>
+
+    <div class="action-buttons">
+      <a class="btn-primary" href="https://arxiv.org/abs/2612.05599" target="_blank" rel="noopener">Read Paper</a>
+      <a class="btn-secondary" href="https://github.com/OLAResearch/STAGER" target="_blank" rel="noopener">Code</a>
+      <a class="btn-secondary" href="https://huggingface.co/collections/OLAResearchX/stager" target="_blank" rel="noopener">Models</a>
+    </div>
+
+    <div class="hero-links-container is-centered">
+      <div class="hero-affiliations">
+        <a href="https://www.ellisinstitute.fi" target="_blank"><img
+            src="../images/logos/ellis-logo_horizontal_black_2023-FINLAND.png" alt="ELLIS"
+            class="hero-affiliation-logo"></a>
+        <a href="https://www.utu.fi/en" target="_blank"><img src="../images/logos/UTU_logo_EN_RGB.png" alt="UTU"
+            class="hero-affiliation-logo"></a>
+        <a href="https://www.en.aau.dk" target="_blank"><img src="../images/logos/aau-logo.png" alt="Aalborg University"
+            title="Aalborg University" class="hero-affiliation-logo"></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="paper-content">
+    <section id="abstract">
+      <h2>Abstract</h2>
+      <p class="abstract-small">Interactive reasoning over gigapixel whole-slide images (WSIs) requires agents to seek visual evidence across vast regions and make decisions through multiple interactions. Training such agents is challenging, as coordinate-based navigation requires models to jointly handle spatial localization and diagnostic reasoning, with localization errors potentially affecting subsequent decisions. Meanwhile, teacher-trajectory imitation provides limited supervision for the states students encounter. We introduce <em>STAGER</em> (Student-state Training with Aligned Guidance for Evidence-Grounded Reasoning), a student-state-aligned training framework that decouples spatial retrieval from agent reasoning through a frozen vision-language retriever. Rather than imitating complete teacher trajectories, <em>STAGER</em> provides guidance from a stronger teacher at student-visited states, followed by outcome-based reinforcement learning. Across five WSI tasks, STAGER's student-state supervision outperforms teacher-trajectory imitation on both 9B and 4B agents. With subsequent GRPO refinement, STAGER achieves up to 44.77% Macro accuracy for a 9B agent (vs. 35.25% untuned), comparable to an unadapted 35B agent (44.99%) under the same retrieval interface. Behavioral and fixed-evidence analyses further suggest that these gains extend beyond evidence selection to more effective reasoning and decision-making from visual observations.</p>
+    </section>
+
+    <figure class="figure-frame">
+      <img src="./overview.png" alt="STAGER overview: (A) a VLM agent iteratively requests visual evidence from a frozen semantic retriever or answers; (B) student-state-aligned SFT followed by outcome-based GRPO">
+      <figcaption><strong>Figure 1:</strong> Overview of STAGER. (A) A VLM agent iteratively requests visual evidence through a frozen semantic retriever, without predicting coordinates, until it decides to answer. (B) Student-state-aligned SFT uses teacher guidance at student-visited states without executing teacher actions; the resulting policy is refined with outcome-based GRPO. [<a href="./overview.pdf" target="_blank" rel="noopener">Download vector graphics</a>]</figcaption>
+    </figure>
+
+    <section id="method">
+      <p class="section-label">Method</p>
+      <h2>Supervising the states the student actually visits</h2>
+      <p>In interactive WSI reasoning, every evidence request changes what the agent sees next. A single different request returns a different high-resolution patch, so a student's interaction history quickly drifts away from any teacher demonstration. STAGER therefore moves teacher supervision onto the student's own rollouts: the student explores, and the teacher labels each state the student reached.</p>
+
+      <figure class="traj-demo" data-phase="1" aria-label="Animated comparison of teacher-trajectory supervision and student-state-aligned guidance">
+        <div class="traj-head">
+          <ul class="traj-legend" aria-hidden="true">
+            <li><span class="sw teacher"></span>Teacher trajectory</li>
+            <li><span class="sw student"></span>Student trajectory</li>
+            <li><span class="sw guide"></span>Teacher guidance (label only)</li>
+          </ul>
+          <button type="button" class="traj-play" aria-label="Pause animation"><i class="fas fa-pause" aria-hidden="true"></i><span>Pause</span></button>
+        </div>
+
+        <div class="traj-stage">
+          <svg class="traj-svg" viewBox="0 0 760 480" role="img" aria-labelledby="traj-svg-title">
+            <title id="traj-svg-title">Teacher and student trajectories start from the same slide and diverge after retrieving different patches; STAGER queries the teacher at each student-visited state.</title>
+            <defs>
+              <marker id="traj-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" class="guide-head"></path>
+              </marker>
+              <clipPath id="traj-tile-clip" clipPathUnits="objectBoundingBox"><rect width="1" height="1" rx="0.11" ry="0.11"></rect></clipPath>
+            </defs>
+
+            <!-- state-visitation regions -->
+            <rect class="band teacher" x="0" y="12" width="760" height="190" rx="6"></rect>
+            <rect class="band student" x="0" y="262" width="760" height="206" rx="6"></rect>
+            <text class="t-band" x="744" y="36" text-anchor="end">Teacher-visited states</text>
+            <text class="t-band" x="744" y="456" text-anchor="end">Student-visited states</text>
+
+            <!-- trajectories -->
+            <path class="path teacher" pathLength="1" style="--d:0" d="M84,232 C140,150 200,100 270,100"></path>
+            <path class="path teacher" pathLength="1" style="--d:2.3" d="M270,100 C340,100 390,86 460,88"></path>
+            <path class="tail teacher" style="--d:4.6" d="M494,90 C540,92 580,96 608,96"></path>
+            <path class="path student" pathLength="1" style="--d:0" d="M84,232 C140,320 200,350 270,350"></path>
+            <path class="path student" pathLength="1" style="--d:2.3" d="M270,350 C340,350 390,375 460,372"></path>
+            <path class="tail student" style="--d:4.6" d="M494,370 C540,366 580,362 608,362"></path>
+
+            <!-- shared start state s1: slide thumbnail + question -->
+            <g class="node start">
+              <g class="tile"><image href="patches/wsi.jpg" x="50" y="198" width="68" height="68" preserveAspectRatio="xMidYMid slice" clip-path="url(#traj-tile-clip)"></image><rect class="frame" x="50" y="198" width="68" height="68" rx="7"></rect></g>
+              <g class="qbadge"><circle cx="52" cy="200" r="11"></circle><text x="52" y="205" text-anchor="middle">q</text></g>
+              <text class="t-math" x="84" y="292" text-anchor="middle">s<tspan class="up" dy="5" font-size="0.7em">1</tspan></text>
+            </g>
+
+            <!-- teacher states: each stacks the observations gathered so far -->
+            <g class="node teacher pop ph1" style="--d:0.8">
+              <g class="tile back"><image href="patches/wsi.jpg" x="229" y="59" width="64" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#traj-tile-clip)"></image><rect class="frame" x="229" y="59" width="64" height="64" rx="7"></rect></g>
+              <g class="tile fresh"><image href="patches/teacher-1.jpg" x="238" y="68" width="64" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#traj-tile-clip)"></image><rect class="frame" x="238" y="68" width="64" height="64" rx="7"></rect></g>
+              <text class="t-math" x="266" y="154" text-anchor="middle">s<tspan class="up" dy="-9" font-size="0.65em">T</tspan><tspan class="up" dx="-6" dy="14" font-size="0.65em">2</tspan></text>
+            </g>
+            <g class="node teacher pop ph1" style="--d:3.1">
+              <g class="tile back"><image href="patches/wsi.jpg" x="410" y="38" width="64" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#traj-tile-clip)"></image><rect class="frame" x="410" y="38" width="64" height="64" rx="7"></rect></g>
+              <g class="tile back"><image href="patches/teacher-1.jpg" x="419" y="47" width="64" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#traj-tile-clip)"></image><rect class="frame" x="419" y="47" width="64" height="64" rx="7"></rect></g>
+              <g class="tile fresh"><image href="patches/teacher-2.jpg" x="428" y="56" width="64" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#traj-tile-clip)"></image><rect class="frame" x="428" y="56" width="64" height="64" rx="7"></rect></g>
+              <text class="t-math" x="456" y="142" text-anchor="middle">s<tspan class="up" dy="-9" font-size="0.65em">T</tspan><tspan class="up" dx="-6" dy="14" font-size="0.65em">3</tspan></text>
+            </g>
+            <g class="node teacher pop ph1" style="--d:5.0">
+              <rect class="pill" x="610" y="76" width="90" height="40" rx="20"></rect>
+              <text x="655" y="101" text-anchor="middle">answer</text>
+            </g>
+
+            <!-- phase 1: teacher responses z^T supervise teacher states only -->
+            <g class="tag teacher pop ph1" style="--d:0.35"><rect x="150" y="122" width="44" height="26" rx="13"></rect><text class="t-math" x="172" y="141" text-anchor="middle">z<tspan class="up" dy="-7" font-size="0.62em">T</tspan><tspan class="up" dx="-5" dy="11" font-size="0.62em">1</tspan></text></g>
+            <g class="tag teacher pop ph1" style="--d:2.65"><rect x="343" y="80" width="44" height="26" rx="13"></rect><text class="t-math" x="365" y="99" text-anchor="middle">z<tspan class="up" dy="-7" font-size="0.62em">T</tspan><tspan class="up" dx="-5" dy="11" font-size="0.62em">2</tspan></text></g>
+            <g class="tag teacher pop ph1" style="--d:4.8"><rect x="508" y="78" width="44" height="26" rx="13"></rect><text class="t-math" x="530" y="97" text-anchor="middle">z<tspan class="up" dy="-7" font-size="0.62em">T</tspan><tspan class="up" dx="-5" dy="11" font-size="0.62em">3</tspan></text></g>
+
+            <!-- student states: same slide, different retrieved patches -->
+            <g class="node student pop ph2 ph3" style="--d:0.8">
+              <g class="tile back"><image href="patches/wsi.jpg" x="229" y="309" width="64" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#traj-tile-clip)"></image><rect class="frame" x="229" y="309" width="64" height="64" rx="7"></rect></g>
+              <g class="tile fresh"><image href="patches/student-1.jpg" x="238" y="318" width="64" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#traj-tile-clip)"></image><rect class="frame" x="238" y="318" width="64" height="64" rx="7"></rect></g>
+              <text class="t-math" x="266" y="404" text-anchor="middle">s<tspan class="up" dy="-9" font-size="0.65em">0</tspan><tspan class="up" dx="-6" dy="14" font-size="0.65em">2</tspan></text>
+            </g>
+            <g class="node student pop ph2 ph3" style="--d:3.1">
+              <g class="tile back"><image href="patches/wsi.jpg" x="410" y="322" width="64" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#traj-tile-clip)"></image><rect class="frame" x="410" y="322" width="64" height="64" rx="7"></rect></g>
+              <g class="tile back"><image href="patches/student-1.jpg" x="419" y="331" width="64" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#traj-tile-clip)"></image><rect class="frame" x="419" y="331" width="64" height="64" rx="7"></rect></g>
+              <g class="tile fresh"><image href="patches/student-2.jpg" x="428" y="340" width="64" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#traj-tile-clip)"></image><rect class="frame" x="428" y="340" width="64" height="64" rx="7"></rect></g>
+              <text class="t-math" x="456" y="426" text-anchor="middle">s<tspan class="up" dy="-9" font-size="0.65em">0</tspan><tspan class="up" dx="-6" dy="14" font-size="0.65em">3</tspan></text>
+            </g>
+            <g class="node student pop ph2 ph3" style="--d:5.0">
+              <rect class="pill" x="610" y="342" width="90" height="40" rx="20"></rect>
+              <text x="655" y="367" text-anchor="middle">answer</text>
+            </g>
+
+            <!-- phase 2: mismatch — no labels exist at student states -->
+            <g class="qmark pop ph2" style="--d:2.3"><circle cx="302" cy="318" r="11"></circle><text x="302" y="323" text-anchor="middle">?</text></g>
+            <g class="qmark pop ph2" style="--d:4.6"><circle cx="492" cy="340" r="11"></circle><text x="492" y="345" text-anchor="middle">?</text></g>
+            <g class="gap fade ph2" style="--d:5.3">
+              <line x1="365" y1="112" x2="365" y2="344"></line>
+              <polygon points="360,120 365,110 370,120"></polygon>
+              <polygon points="360,336 365,346 370,336"></polygon>
+              <text x="377" y="214">different request,</text>
+              <text x="377" y="234">different patch</text>
+              <text class="t-muted hide-sm" x="377" y="256">no teacher label here</text>
+            </g>
+
+            <!-- phase 3: teacher π_T labels every student-visited state -->
+            <g class="teacher-box fade ph3" style="--d:0">
+              <rect x="200" y="18" width="260" height="46" rx="23"></rect>
+              <text class="show-sm" x="330" y="48" text-anchor="middle">Teacher <tspan class="t-math">π</tspan><tspan class="t-math up" dy="6" font-size="0.75em">T</tspan></text>
+              <text class="hide-sm" x="330" y="47" text-anchor="middle">Teacher <tspan class="t-math">π</tspan><tspan class="t-math up" dy="5" font-size="0.75em">T</tspan><tspan dy="-5"> queried at </tspan><tspan class="t-math">s</tspan><tspan class="t-math up" dy="-7" font-size="0.75em">0</tspan><tspan class="t-math up" dy="12" font-size="0.75em">t</tspan></text>
+            </g>
+            <g class="fade ph3" style="--d:0.25"><path class="guide-line" d="M232,64 C170,90 120,140 104,190" marker-end="url(#traj-arrow)"></path></g>
+            <g class="fade ph3" style="--d:0.85"><path class="guide-line" d="M310,64 C300,160 280,240 272,300" marker-end="url(#traj-arrow)"></path></g>
+            <g class="fade ph3" style="--d:1.45"><path class="guide-line" d="M410,64 C445,170 455,250 452,314" marker-end="url(#traj-arrow)"></path></g>
+            <g class="tag guided pop ph3" style="--d:0.55"><rect x="4" y="250" width="44" height="26" rx="13"></rect><text class="t-math" x="26" y="269" text-anchor="middle">z̃<tspan class="up" dy="5" font-size="0.62em">1</tspan></text></g>
+            <g class="tag guided pop ph3" style="--d:1.15"><rect x="308" y="372" width="44" height="26" rx="13"></rect><text class="t-math" x="330" y="391" text-anchor="middle">z̃<tspan class="up" dy="5" font-size="0.62em">2</tspan></text></g>
+            <g class="tag guided pop ph3" style="--d:1.75"><rect x="498" y="394" width="44" height="26" rx="13"></rect><text class="t-math" x="520" y="413" text-anchor="middle">z̃<tspan class="up" dy="5" font-size="0.62em">3</tspan></text></g>
+            <g class="ghost fade ph3" style="--d:2.2">
+              <path d="M494,366 C525,340 550,318 572,304"></path>
+              <line class="x" x1="569" y1="296" x2="581" y2="308"></line>
+              <line class="x" x1="581" y1="296" x2="569" y2="308"></line>
+              <text class="t-muted hide-sm" x="592" y="298">teacher action</text>
+              <text class="t-muted hide-sm" x="592" y="316">not executed</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="traj-steps" role="group" aria-label="Animation steps">
+          <button type="button" class="traj-step" data-step="1" aria-pressed="true">
+            <span class="num">01 · TEACHER TRAJECTORY</span>
+            <span class="ttl">Imitation covers teacher states</span>
+            <span class="txt">Teacher-trajectory SFT imitates the teacher's responses along its own rollout, so supervision exists only where the teacher went.</span>
+            <span class="eq">𝒟<sub>TT</sub> = {(s<sup>T</sup><sub>t</sub>, z<sup>T</sup><sub>t</sub>)}</span>
+          </button>
+          <button type="button" class="traj-step" data-step="2" aria-pressed="false">
+            <span class="num">02 · STUDENT ROLLOUT</span>
+            <span class="ttl">The student drifts to unseen states</span>
+            <span class="txt">The student's own requests retrieve different patches. Its states follow <em>d</em><sub>π₀</sub>, not <em>d</em><sub>π<sub>T</sub></sub>, and TT has no labels there.</span>
+            <span class="eq">s<sup>0</sup><sub>t</sub> ∼ <em>d</em><sub>π₀</sub> &ne; <em>d</em><sub>π<sub>T</sub></sub></span>
+          </button>
+          <button type="button" class="traj-step" data-step="3" aria-pressed="false">
+            <span class="num">03 · STAGER GUIDANCE</span>
+            <span class="ttl">Teacher labels student-visited states</span>
+            <span class="txt">The teacher responds at each state the student reached. Its actions are never executed, so the student's history, imperfections included, stays intact.</span>
+            <span class="eq">𝒟<sub>SS</sub> = {(s<sup>0</sup><sub>t</sub>, z̃<sub>t</sub>) | z̃<sub>t</sub> ∼ π<sub>T</sub>(· | s<sup>0</sup><sub>t</sub>)}</span>
+          </button>
+        </div>
+        <figcaption class="traj-caption">Illustrative example. Each state stacks the slide thumbnail and every patch retrieved so far, matching <em>s<sub>t</sub></em> = (<em>q</em>, <em>o</em><sub>0</sub>, <em>z</em><sub>1:t−1</sub>, <em>o</em><sub>1:t−1</sub>); one different evidence request is enough to put the student on different tissue.</figcaption>
+      </figure>
+
+
+    </section>
+
+    <section id="results">
+      <p class="section-label">Results</p>
+      <h2>Highlights</h2>
+      <p>We evaluate STAGER on MultiPathQA, covering five WSI reasoning tasks and 236 evaluation questions, with Macro accuracy as the primary metric.</p>
+
+      <div class="results-summary">
+        <div class="result-stat"><span class="value">+9.52 pp</span><span class="kicker">Performance gain</span><span class="label">35.25 → 44.77 Macro accuracy for the 9B agent (best run)</span></div>
+        <div class="result-stat"><span class="value">≈ 35B</span><span class="kicker">Competitive with a larger model</span><span class="label">Comparable to unadapted Qwen3.5-35B-A3B (44.99 Macro) under the same retrieval interface</span></div>
+        <div class="result-stat"><span class="value">+2.31 / +2.72</span><span class="kicker">Better supervision</span><span class="label">Macro gain (pp) over teacher-trajectory SFT for 9B / 4B agents (three-run mean)</span></div>
+      </div>
+
+      <figure class="ss-chart">
+        <figcaption class="ss-chart-head">
+          <strong>Student-state supervision outperforms teacher-trajectory imitation</strong>
+          <ul class="ss-legend">
+            <li><span class="key tt"></span>Teacher trajectory (TT)</li>
+            <li><span class="key ss"></span>STAGER, student state (SS)</li>
+          </ul>
+        </figcaption>
+        <div class="ss-panels">
+          <svg class="chart-svg" viewBox="0 0 400 190" role="img" aria-label="Qwen3.5-9B: Macro accuracy, teacher-trajectory vs student-state supervision"><text class="panel-title" x="78" y="22">Qwen3.5-9B</text><line class="grid" x1="102.5" y1="44" x2="102.5" y2="156"></line><text class="tick" x="102.5" y="176" text-anchor="middle">35</text><line class="grid" x1="225.0" y1="44" x2="225.0" y2="156"></line><text class="tick" x="225.0" y="176" text-anchor="middle">40</text><line class="grid" x1="347.5" y1="44" x2="347.5" y2="156"></line><text class="tick" x="347.5" y="176" text-anchor="middle">45</text><line class="untuned" x1="108.6" y1="40" x2="108.6" y2="156"></line><text class="ref-label" x="113.6" y="47">untuned 35.25</text><text class="row-label" x="68" y="76" text-anchor="end">SFT</text><g class="pt tt" tabindex="0"><title>TT-SFT · SFT: 38.86 ± 1.23 Macro (3 seeds)</title><line class="whisker" x1="166.9" y1="63" x2="227.2" y2="63"></line><line class="whisker" x1="166.9" y1="59" x2="166.9" y2="67"></line><line class="whisker" x1="227.2" y1="59" x2="227.2" y2="67"></line><circle class="dot" cx="197.1" cy="63" r="6"></circle><rect class="hit" x="160.9" y="53" width="72.3" height="20"></rect></g><g class="pt ss" tabindex="0"><title>STAGER (SFT) · SFT: 41.17 ± 0.64 Macro (3 seeds)</title><line class="whisker" x1="238.0" y1="81" x2="269.3" y2="81"></line><line class="whisker" x1="238.0" y1="77" x2="238.0" y2="85"></line><line class="whisker" x1="269.3" y1="77" x2="269.3" y2="85"></line><circle class="dot" cx="253.7" cy="81" r="6"></circle><rect class="hit" x="232.0" y="71" width="43.4" height="20"></rect><text class="pt-val" x="276.3" y="85">41.17</text></g><text class="row-label" x="68" y="132" text-anchor="end">SFT + GRPO</text><g class="pt tt" tabindex="0"><title>TT-SFT + GRPO · SFT + GRPO: 39.59 ± 0.99 Macro (3 seeds)</title><line class="whisker" x1="190.7" y1="119" x2="239.2" y2="119"></line><line class="whisker" x1="190.7" y1="115" x2="190.7" y2="123"></line><line class="whisker" x1="239.2" y1="115" x2="239.2" y2="123"></line><circle class="dot" cx="215.0" cy="119" r="6"></circle><rect class="hit" x="184.7" y="109" width="60.5" height="20"></rect></g><g class="pt ss" tabindex="0"><title>STAGER (SFT + GRPO) · SFT + GRPO: 41.38 ± 3.10 Macro (3 seeds)</title><line class="whisker" x1="182.9" y1="137" x2="334.8" y2="137"></line><line class="whisker" x1="182.9" y1="133" x2="182.9" y2="141"></line><line class="whisker" x1="334.8" y1="133" x2="334.8" y2="141"></line><circle class="dot" cx="258.8" cy="137" r="6"></circle><rect class="hit" x="176.9" y="127" width="163.9" height="20"></rect><text class="pt-val" x="341.8" y="141">41.38</text></g></svg>
+          <svg class="chart-svg" viewBox="0 0 400 190" role="img" aria-label="Qwen3.5-4B: Macro accuracy, teacher-trajectory vs student-state supervision"><text class="panel-title" x="78" y="22">Qwen3.5-4B</text><line class="grid" x1="102.5" y1="44" x2="102.5" y2="156"></line><text class="tick" x="102.5" y="176" text-anchor="middle">35</text><line class="grid" x1="225.0" y1="44" x2="225.0" y2="156"></line><text class="tick" x="225.0" y="176" text-anchor="middle">40</text><line class="grid" x1="347.5" y1="44" x2="347.5" y2="156"></line><text class="tick" x="347.5" y="176" text-anchor="middle">45</text><line class="untuned" x1="211.8" y1="40" x2="211.8" y2="156"></line><text class="ref-label" x="216.8" y="47">untuned 39.46</text><text class="row-label" x="68" y="76" text-anchor="end">SFT</text><g class="pt tt" tabindex="0"><title>TT-SFT · SFT: 37.49 ± 2.23 Macro (3 seeds)</title><line class="whisker" x1="108.9" y1="63" x2="218.1" y2="63"></line><line class="whisker" x1="108.9" y1="59" x2="108.9" y2="67"></line><line class="whisker" x1="218.1" y1="59" x2="218.1" y2="67"></line><circle class="dot" cx="163.5" cy="63" r="6"></circle><rect class="hit" x="102.9" y="53" width="121.3" height="20"></rect></g><g class="pt ss" tabindex="0"><title>STAGER (SFT) · SFT: 40.21 ± 1.96 Macro (3 seeds)</title><line class="whisker" x1="182.1" y1="81" x2="278.2" y2="81"></line><line class="whisker" x1="182.1" y1="77" x2="182.1" y2="85"></line><line class="whisker" x1="278.2" y1="77" x2="278.2" y2="85"></line><circle class="dot" cx="230.1" cy="81" r="6"></circle><rect class="hit" x="176.1" y="71" width="108.0" height="20"></rect><text class="pt-val" x="285.2" y="85">40.21</text></g><text class="row-label" x="68" y="132" text-anchor="end">SFT + GRPO</text><g class="pt tt" tabindex="0"><title>TT-SFT + GRPO · SFT + GRPO: 37.16 ± 0.61 Macro (3 seeds)</title><line class="whisker" x1="140.5" y1="119" x2="170.4" y2="119"></line><line class="whisker" x1="140.5" y1="115" x2="140.5" y2="123"></line><line class="whisker" x1="170.4" y1="115" x2="170.4" y2="123"></line><circle class="dot" cx="155.4" cy="119" r="6"></circle><rect class="hit" x="134.5" y="109" width="41.9" height="20"></rect></g><g class="pt ss" tabindex="0"><title>STAGER (SFT + GRPO) · SFT + GRPO: 42.06 ± 1.17 Macro (3 seeds)</title><line class="whisker" x1="246.8" y1="137" x2="304.1" y2="137"></line><line class="whisker" x1="246.8" y1="133" x2="246.8" y2="141"></line><line class="whisker" x1="304.1" y1="133" x2="304.1" y2="141"></line><circle class="dot" cx="275.5" cy="137" r="6"></circle><rect class="hit" x="240.8" y="127" width="69.3" height="20"></rect><text class="pt-val" x="311.1" y="141">42.06</text></g></svg>
+        </div>
+        <p class="ss-chart-note">Macro accuracy (%). Trained models are reported as mean ± SD across three runs, with untuned models evaluated once. All training comparisons use matched experimental settings.</p>
+        <details class="table-details is-inside">
+          <summary>View as table</summary>
+          <div class="table-wrap is-narrow"><table><thead><tr><th>Training</th><th class="num">Qwen3.5-9B</th><th class="num">Qwen3.5-4B</th></tr></thead><tbody>
+        <tr><td>Untuned</td><td class="num">35.25</td><td class="num">39.46</td></tr>
+        <tr><td>TT-SFT</td><td class="num">38.86 <span class="sd">(1.23)</span></td><td class="num">37.49 <span class="sd">(2.23)</span></td></tr>
+        <tr class="is-ours"><td>STAGER (SFT)</td><td class="num">41.17 <span class="sd">(0.64)</span></td><td class="num">40.21 <span class="sd">(1.96)</span></td></tr>
+        <tr><td>TT-SFT + GRPO</td><td class="num">39.59 <span class="sd">(0.99)</span></td><td class="num">37.16 <span class="sd">(0.61)</span></td></tr>
+        <tr class="is-ours"><td>STAGER (SFT + GRPO)</td><td class="num highlight">41.38 <span class="sd">(3.10)</span></td><td class="num highlight">42.06 <span class="sd">(1.17)</span></td></tr>
+      </tbody></table></div>
+        </details>
+      </figure>
+
+      <ul class="highlight-grid">
+        <li><h3>Improved decision-making</h3><p>STAGER corrects more errors while preserving more correct predictions than conventional trajectory imitation.</p></li>
+        <li><h3>Better evidence utilization</h3><p>STAGER improves reasoning performance even when agents receive identical visual evidence.</p></li>
+        <li><h3>Transferable reasoning gains</h3><p>STAGER retains its performance gains across different retrieval interfaces and an external WSI cohort, without additional training.</p></li>
+      </ul>
+      <p class="highlight-note">Findings from behavioral, fixed-evidence, and transfer analyses of selected model runs.</p>
+
+      <h3 class="case-title">Same slide, different reasoning paths</h3>
+      <figure class="figure-frame is-inline case-figure">
+        <img src="./case_study.png" alt="Case study on a TCGA slide: teacher-trajectory SFT repeats identical evidence requests for 19 retrievals and answers esophageal carcinoma incorrectly; STAGER (SFT) retrieves targeted tumor evidence and answers colorectal adenocarcinoma correctly after one retrieval" loading="lazy">
+        <figcaption>Given the same WSI, the teacher-trajectory-trained agent repeatedly requests the same evidence and arrives at an incorrect answer after 19 retrievals. In contrast, STAGER seeks targeted diagnostic evidence and answers correctly after a single retrieval. [<a href="./case_study.pdf" target="_blank" rel="noopener">Download vector graphics</a>]</figcaption>
+      </figure>
+
+      <details class="table-details">
+        <summary>Full comparison with WSI models and agents</summary>
+        <p class="table-lead">Accuracy (%); balanced accuracy for GTEx, PANDA, and TCGA. Semantic retrieval uses frozen CONCH. STAGER rows are single runs (seed 42); for SFT + GRPO this is the best of three seeds; three-seed means are shown in the plot above. Bootstrap SDs are reported in the paper.</p>
+        <div class="table-wrap"><table><thead><tr><th>Method</th><th>Evidence access</th><th class="num">GTEx</th><th class="num">PANDA</th><th class="num">TCGA</th><th class="num">SB-VQA</th><th class="num">Exp-VQA</th><th class="num">Micro</th><th class="num">Macro</th></tr></thead><tbody>
+        <tr class="group-row"><td colspan="9">Fixed-input WSI models</td></tr>
+        <tr><td>SlideChat (Qwen2.5-7B)</td><td>Slide-level embeddings</td><td class="num">5.00</td><td class="num">16.67</td><td class="num">4.55</td><td class="num">68.00</td><td class="num">34.38</td><td class="num">27.54</td><td class="num">25.72</td></tr>
+        <tr><td>MedGemma 1.5 (4B)</td><td>Multi-tile input</td><td class="num">25.17</td><td class="num">19.98</td><td class="num">6.44</td><td class="num">44.00</td><td class="num">21.88</td><td class="num">24.15</td><td class="num">23.49</td></tr>
+        <tr class="group-row"><td colspan="9">Training-free WSI agents</td></tr>
+        <tr><td>GIANT (Gemini 3.5 Flash)</td><td>Coordinate-based cropping</td><td class="num">82.33</td><td class="num">43.48</td><td class="num">45.83</td><td class="num">40.00</td><td class="num">59.38</td><td class="num">54.24</td><td class="num">54.20</td></tr>
+        <tr><td>PathAgent</td><td>Agent-guided ROI selection</td><td class="num">54.67</td><td class="num">22.86</td><td class="num">6.59</td><td class="num">44.00</td><td class="num">37.50</td><td class="num">32.63</td><td class="num">33.12</td></tr>
+        <tr><td>BEACON</td><td>EIG-guided patch selection</td><td class="num">44.25</td><td class="num">17.95</td><td class="num">17.20</td><td class="num">50.00</td><td class="num">40.62</td><td class="num">33.47</td><td class="num">34.00</td></tr>
+        <tr class="group-row"><td colspan="9">Training-free MLLM agents</td></tr>
+        <tr><td>Qwen3-VL-8B</td><td>Coordinate-based cropping</td><td class="num">12.50</td><td class="num">16.45</td><td class="num">7.88</td><td class="num">34.00</td><td class="num">37.50</td><td class="num">19.49</td><td class="num">21.67</td></tr>
+        <tr><td></td><td>Semantic retrieval</td><td class="num">25.17</td><td class="num">8.33</td><td class="num">8.48</td><td class="num">52.00</td><td class="num">46.88</td><td class="num">25.85</td><td class="num">28.17</td></tr>
+        <tr><td>Lingshu-7B</td><td>Coordinate-based cropping</td><td class="num">20.33</td><td class="num">15.28</td><td class="num">10.61</td><td class="num">34.00</td><td class="num">34.38</td><td class="num">23.31</td><td class="num">22.92</td></tr>
+        <tr><td></td><td>Semantic retrieval</td><td class="num">22.25</td><td class="num">23.50</td><td class="num">16.67</td><td class="num">42.00</td><td class="num">46.88</td><td class="num">29.66</td><td class="num">30.26</td></tr>
+        <tr><td>Qwen3.5-35B-A3B</td><td>Coordinate-based cropping</td><td class="num">50.67</td><td class="num">20.62</td><td class="num">19.09</td><td class="num">52.00</td><td class="num">56.25</td><td class="num">38.98</td><td class="num">39.73</td></tr>
+        <tr><td></td><td>Semantic retrieval</td><td class="num">54.67</td><td class="num">24.89</td><td class="num">35.15</td><td class="num">54.00</td><td class="num">56.25</td><td class="num">44.07</td><td class="num">44.99</td></tr>
+        <tr><td>InternVL3-38B</td><td>Coordinate-based cropping</td><td class="num">18.33</td><td class="num">2.78</td><td class="num">10.00</td><td class="num">26.00</td><td class="num">28.12</td><td class="num">15.68</td><td class="num">17.05</td></tr>
+        <tr><td></td><td>Semantic retrieval</td><td class="num">19.33</td><td class="num">9.72</td><td class="num">11.36</td><td class="num">42.00</td><td class="num">25.00</td><td class="num">19.49</td><td class="num">21.48</td></tr>
+        <tr class="group-row"><td colspan="9">STAGER and matched baselines (Qwen3.5-9B)</td></tr>
+        <tr><td>Qwen3.5-9B (untuned)</td><td>Thumbnail only</td><td class="num">34.00</td><td class="num">16.67</td><td class="num">19.32</td><td class="num">36.00</td><td class="num">46.88</td><td class="num">28.39</td><td class="num">30.57</td></tr>
+        <tr><td></td><td>Coordinate-based cropping</td><td class="num">45.08</td><td class="num">13.78</td><td class="num">17.42</td><td class="num">38.00</td><td class="num highlight">65.62</td><td class="num">33.47</td><td class="num">35.98</td></tr>
+        <tr><td></td><td>Semantic retrieval</td><td class="num">51.75</td><td class="num">13.68</td><td class="num">16.82</td><td class="num">44.00</td><td class="num">50.00</td><td class="num">34.32</td><td class="num">35.25</td></tr>
+        <tr class="is-ours"><td>STAGER (SFT)</td><td>Semantic retrieval</td><td class="num">58.00</td><td class="num">16.67</td><td class="num">28.48</td><td class="num highlight">50.00</td><td class="num">56.25</td><td class="num">42.37</td><td class="num">41.88</td></tr>
+        <tr class="is-ours"><td>STAGER (SFT + GRPO) <span class="run-badge">best run</span></td><td>Semantic retrieval</td><td class="num highlight">63.83</td><td class="num highlight">20.73</td><td class="num highlight">33.03</td><td class="num highlight">50.00</td><td class="num">56.25</td><td class="num highlight">45.76</td><td class="num highlight">44.77</td></tr>
+      </tbody></table></div>
+      </details>
+    </section>
+
+    <section id="resources">
+      <p class="section-label">Resources</p>
+      <h2>Read, reproduce, inspect</h2>
+      <div class="research-grid">
+        <a href="https://github.com/OLAResearch/STAGER" class="research-card" target="_blank" rel="noopener"><span class="tag">Code</span><h3>GitHub repository</h3><p>Training and evaluation code for student-state-aligned SFT, GRPO refinement, and the semantic retrieval interface.</p><div class="card-arrow">View Code <i class="fas fa-arrow-right"></i></div></a>
+        <a href="https://arxiv.org/abs/2612.05599" class="research-card" target="_blank" rel="noopener"><span class="tag">Paper</span><h3>arXiv paper page</h3><p>Open the official arXiv entry for the STAGER paper and its latest public version.</p><div class="card-arrow">View arXiv <i class="fas fa-arrow-right"></i></div></a>
+        <a href="https://huggingface.co/collections/OLAResearchX/stager" class="research-card" target="_blank" rel="noopener"><span class="tag">Models</span><h3>Hugging Face collection</h3><p>Released STAGER policy checkpoints for interactive WSI reasoning.</p><div class="card-arrow">View Models <i class="fas fa-arrow-right"></i></div></a>
+      </div>
+    </section>
+
+    <section id="bibtex">
+      <h2>BibTeX</h2>
+      <div class="bibtex-container">
+        <button class="copy-button" onclick="copyBibTeX()">Copy</button>
+        <pre id="bibtex-code" style="margin: 0; color: var(--text-primary); font-family: 'Courier New', monospace; font-size: 0.85rem;"><code style="color: var(--text-primary); background: transparent;">@misc{wu2026learningwaystudentstatesupervision,
+  title = {Learning Along the Way: Student-State Supervision for Interactive Gigapixel Pathology Image Reasoning},
+  author = {Yicong Wu and Mingyuan Li and Hans Moen and Shaoxiong Ji},
+  year = {2026},
+  eprint = {2612.05599},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url = {https://arxiv.org/abs/2612.05599}
+}</code></pre>
+      </div>
+    </section>
+
+    <section id="funding">
+      <h2>Funding</h2>
+      <p>This project has received funding from the European Union's Horizon Europe research and innovation programme under the Marie Sk&#322;odowska-Curie grant agreement No 101177564 &mdash; HAIF. The authors wish to acknowledge CSC &mdash; IT Center for Science, Finland, for computational resources.</p>
+      <div class="funding-logos">
+        <a href="https://haif.utu.fi/" target="_blank" rel="noopener"><img src="../images/logos/haif_logo.png" alt="HAIF" class="footer-logo" style="height: 34px;"></a>
+        <a href="https://european-union.europa.eu/" target="_blank" rel="noopener"><img src="../images/logos/EN_Co-fundedbytheEU_RGB_Monochrome-2048x457.png" alt="Co-funded by the European Union" class="footer-logo" style="height: 24px;"></a>
+      </div>
+      <p class="funding-note">Co-funded by the European Union. Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the European Research Executive Agency (REA). Neither the European Union nor the granting authority can be held responsible for them.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>&copy; 2026 Omni Language AI Research.</div>
+    <div class="footer-logo-container">
+      <a href="https://turkunlp.org" target="_blank"><img src="../images/logos/turkunlp.png" alt="TurkuNLP"
+          class="footer-logo" title="TurkuNLP"></a>
+      <a href="https://www.ellisinstitute.fi" target="_blank"><img
+          src="../images/logos/ellis-logo_horizontal_black_2023-FINLAND.png" alt="ELLIS Institute Finland"
+          class="footer-logo" title="ELLIS Institute Finland"></a>
+      <a href="https://www.utu.fi/en" target="_blank"><img src="../images/logos/UTU_logo_EN_RGB.png"
+          alt="University of Turku" class="footer-logo" title="University of Turku"></a>
+    </div>
+    <a href="https://github.com/OLAResearch"
+      style="color: inherit; font-size: 1.5rem; transition: var(--transition-smooth);"><i class="fab fa-github"></i></a>
+  </footer>
+
+  <script src="../static/js/main.js"></script>
+  <!-- data-spa-run: re-executed by main.js after an in-site (view-transition) navigation -->
+  <script src="./trajectory-demo.js" data-spa-run></script>
+
+</body>
+
+</html>
