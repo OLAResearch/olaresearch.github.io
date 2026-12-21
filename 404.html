@@ -4,19 +4,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>404 Not Found - Omni Language AI Research</title>
+  <title>404 Not Found | Omni Language AI Research</title>
 
   <script>
-    // Research pages moved: first to /projects/, then /projects/ was renamed
-    // /research/. Forward old URLs to the current location.
+    // Research pages moved: first to /projects/, then to /research/, and now
+    // each lives in its own top-level folder (/AI-MH/, /Mnemosyne/, ...) with
+    // the overview at /pages/research.html. Forward old URLs there.
     (function () {
       var path = window.location.pathname;
       var rest = window.location.search + window.location.hash;
-      var moved = /^\/(ai-mh\.html|ai4health\.html|fine-health-foundry\.html|multilingual-nlp\.html|nlp4health\.html)$/;
-      if (moved.test(path)) {
-        window.location.replace('/research' + path + rest);
-      } else if (/^\/projects(\/|$)/.test(path)) {
-        window.location.replace(path.replace(/^\/projects/, '/research') + rest);
+      var folders = { 'ai-mh': 'AI-MH', 'ai4health': 'AI4Health', 'dynamic': 'DYNAMIC', 'multilingual-nlp': 'MultilingualNLP', 'nlp4health': 'NLP4Health', 'fine-health-foundry': 'FINe-Health-Foundry', 'haif': 'HAIF', 'mala-lm': 'MaLA-LM', 'mnemosyne': 'Mnemosyne' };
+      var page = path.match(/^\/(?:projects\/|research\/)?(ai-mh|ai4health|dynamic|fine-health-foundry|haif|mala-lm|mnemosyne|multilingual-nlp|nlp4health)\.html$/);
+      if (page) {
+        window.location.replace('/' + folders[page[1]] + '/' + rest);
+      } else if (/^\/(projects|research)(\/(index\.html)?)?$/.test(path)) {
+        window.location.replace('/pages/research.html' + rest);
       }
     })();
   </script>

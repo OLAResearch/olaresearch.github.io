@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description" content="Mnemosyne: Memory for LLMs and Agents - Omni Language AI Research">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mnemosyne: Memory for LLMs and Agents | Omni Language AI Research</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Castoro:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  <script src="../static/js/theme.js"></script>
+  <link rel="stylesheet" href="../static/css/index.css">
+  <link rel="icon" href="../images/logos/olaresearch.svg">
+  <style>
+    @media (max-width: 768px) {
+      .navbar-menu {
+        display: flex !important;
+        gap: 1.5rem;
+      }
+    }
+
+    /* ---- Hero: text beside the memory field ---- */
+    .mn-hero {
+      max-width: 1200px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 3rem;
+      align-items: center;
+    }
+    .mn-hero-fig { display: none; margin: 0; }
+    .mn-js .mn-hero-fig { display: block; }
+    .mn-hero-fig canvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1 / 0.86;
+      cursor: crosshair;
+    }
+    .mn-cycle {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.4rem 0.9rem;
+      margin-top: 0.75rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+    }
+    .mn-cycle span { transition: color 0.4s ease; }
+    .mn-cycle span.is-active { color: var(--accent-earth); }
+    .mn-cycle i { font-size: 0.6rem; opacity: 0.5; align-self: center; }
+
+    /* Hero text arrives in sequence */
+    .mn-js .mn-hero-text > * { animation: mn-rise 0.9s cubic-bezier(.2,.7,.2,1) both; }
+    .mn-js .mn-hero-text > *:nth-child(2) { animation-delay: 0.08s; }
+    .mn-js .mn-hero-text > *:nth-child(3) { animation-delay: 0.16s; }
+    .mn-js .mn-hero-text > *:nth-child(4) { animation-delay: 0.24s; }
+    .mn-js .mn-hero-text > *:nth-child(5) { animation-delay: 0.32s; }
+    .mn-js .mn-hero-text > *:nth-child(6) { animation-delay: 0.40s; }
+    .mn-js .mn-hero-fig { animation: mn-fade 1.4s ease 0.3s both; }
+    @keyframes mn-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes mn-fade { from { opacity: 0; } to { opacity: 1; } }
+
+    /* ---- Scroll reveal ---- */
+    .mn-js .mn-reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.9s ease, transform 0.9s cubic-bezier(.2,.7,.2,1);
+    }
+    .mn-js .mn-reveal.is-in { opacity: 1; transform: none; }
+    .mn-js .objective-grid.mn-reveal > * { opacity: 0; transform: translateY(16px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.2,.7,.2,1), border-color 0.3s ease, box-shadow 0.3s ease; }
+    .mn-js .objective-grid.mn-reveal.is-in > * { opacity: 1; transform: none; }
+    .mn-js .objective-grid.mn-reveal.is-in > *:nth-child(2) { transition-delay: 0.12s, 0.12s, 0s, 0s; }
+    .mn-js .objective-grid.mn-reveal.is-in > *:nth-child(3) { transition-delay: 0.24s, 0.24s, 0s, 0s; }
+
+    /* ---- Part 1: native memory figure ---- */
+    .mn-fig {
+      margin: 3rem 0 0;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background: var(--surface-color);
+      padding: 1.5rem 1.5rem 1.25rem;
+    }
+    .mn-fig { display: none; }
+    .mn-js .mn-fig { display: block; }
+    .mn-fig canvas { display: block; width: 100%; aspect-ratio: 16 / 7.5; }
+    .mn-fig figcaption { text-align: center; font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6; margin-top: 0.75rem; }
+
+    /* ---- Part 2: memory palace ---- */
+    .mn-palace {
+      margin: 3rem 0 0;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background: var(--surface-color);
+      padding: 1.5rem 1.5rem 1.25rem;
+    }
+    .mn-palace canvas { display: block; width: 100%; aspect-ratio: 16 / 7; }
+    .mn-palace figcaption {
+      text-align: center;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      min-height: 3.2em;
+      margin-top: 0.75rem;
+      transition: opacity 0.3s ease;
+    }
+    .mn-palace { display: none; }
+    .mn-js .mn-palace { display: block; }
+    .mn-js .mn-stage-card { cursor: pointer; }
+    .mn-js .mn-stage-card.is-active {
+      border-color: var(--accent-earth);
+      box-shadow: 0 0 0 1px var(--accent-earth);
+    }
+    .mn-stage-card:focus-visible { outline: 2px solid var(--accent-earth); outline-offset: 3px; }
+    .mn-js .mn-stage-card .mn-hint { display: inline-block; }
+    .mn-hint {
+      display: none;
+      margin-top: 1rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+    }
+    .mn-stage-card.is-active .mn-hint { color: var(--accent-earth); }
+
+    @media (max-width: 900px) {
+      .mn-hero { grid-template-columns: 1fr; gap: 1.5rem; }
+      .mn-hero-fig { max-width: 520px; width: 100%; margin: 0 auto; }
+      .mn-fig canvas, .mn-palace canvas { aspect-ratio: 4 / 3; }
+    }
+    @media (max-width: 600px) {
+      .mn-fig canvas { aspect-ratio: 1 / 1; }
+      .mn-palace canvas { aspect-ratio: 1 / 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mn-js .mn-hero-text > *, .mn-js .mn-hero-fig { animation: none; }
+      .mn-js .mn-reveal, .mn-js .objective-grid.mn-reveal > * { opacity: 1; transform: none; transition: none; }
+    }
+  </style>
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-5LHSMW4F3Y"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-5LHSMW4F3Y');
+  </script>
+</head>
+<body>
+
+<nav class="navbar" role="navigation">
+  <div class="navbar-brand">
+    <a class="navbar-item" href="../index.html">
+      <img src="../images/logos/olaresearch.svg" alt="OLAR Home" style="height: 2rem;">
+    </a>
+  </div>
+  <div class="navbar-menu">
+    <a class="navbar-item" href="../pages/research.html" style="display: flex; align-items: center; gap: 0.5rem; font-weight: 500;"><i class="fas fa-arrow-left"></i> Back to Research</a>
+  </div>
+</nav>
+
+<div class="mn-page">
+
+<header class="project-hero mn-hero">
+  <div class="mn-hero-text">
+    <img src="../images/logos/olaresearch-mnemosyne-lockup-light.svg" alt="Mnemosyne · OLAResearch" class="theme-light-only" style="display: block; width: 100%; max-width: 420px; height: auto; margin-bottom: 2rem;">
+    <img src="../images/logos/olaresearch-mnemosyne-lockup-dark.svg" alt="Mnemosyne · OLAResearch" class="theme-dark-only" style="display: block; width: 100%; max-width: 420px; height: auto; margin-bottom: 2rem;">
+    <div class="status-badge">Active Research</div>
+    <h1 class="title is-1 paper-title-small">Mnemosyne: Memory for LLMs and Agents</h1>
+    <p class="subtitle">Building memory that language models and agents can store, transfer, generate, and use adaptively.</p>
+    <p style="margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 1rem;">
+      <a href="https://discord.gg/gWV8gN86YE" target="_blank" rel="noopener" class="cta-button cta-discord">
+        <i class="fab fa-discord" style="margin-right: 0.5rem;"></i> Join our Discord Server
+      </a>
+    </p>
+  </div>
+  <figure class="mn-hero-fig">
+    <canvas id="mnField" role="img" aria-label="Animation: letters from many writing systems are written into a memory table, linked together, read back by a query, and partly forgotten, in a repeating cycle."></canvas>
+    <figcaption class="mn-cycle" aria-hidden="true">
+      <span data-phase="0">Write</span><i class="fas fa-arrow-right"></i>
+      <span data-phase="1">Consolidate</span><i class="fas fa-arrow-right"></i>
+      <span data-phase="2">Retrieve</span><i class="fas fa-arrow-right"></i>
+      <span data-phase="3">Forget</span>
+    </figcaption>
+  </figure>
+</header>
+
+<main class="container" style="padding: 4vw;">
+
+  <!-- Overview -->
+  <section class="narrative-section mn-reveal" style="background: var(--surface-color); border: 1px solid var(--border-color); padding: clamp(1.5rem, 6vw, 4rem); border-radius: 12px; margin-bottom: 6rem;">
+    <div style="display: flex; gap: 4rem; align-items: flex-start; flex-wrap: wrap;">
+      <p class="lead" style="font-size: 1.1rem; margin-bottom: 0rem;">
+        Rather than storing all knowledge in model parameters or repeatedly retrieving raw text, we study <strong>memory as a reusable computational substrate</strong> for large language models and the agents built on them.
+      </p>
+      <p style="margin-bottom: 0; color: var(--text-secondary);">
+        The project has two parts: <strong>Anamnesis</strong> (native model memory), which looks at learned memory modules inside language models, and <strong>Memory Palace</strong> (memory mechanisms for LLM agents), which looks at how agents keep and use what they learn over long, multi-step interactions.
+      </p>
+    </div>
+  </section>
+
+  <!-- Part 1: Anamnesis (Native Model Memory) -->
+  <section class="narrative-section">
+    <div class="mn-reveal">
+      <h2 class="title is-2">Part 1 · Anamnesis: Native Model Memory</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 0;">
+        Learned external memory can be separated from the backbone that produced it. We study whether such memory can be frozen and reused by different target models, and how a model should decide when to rely on retrieved memory and when to generate memory instead.
+      </p>
+    </div>
+
+    <figure class="mn-fig mn-reveal">
+      <canvas id="mnNative" role="img" aria-label="Animation: a token rises through the layers of a language model. At the memory layer its hidden state queries a learned table of key-value slots, the best-matching slots are read, and their values are merged back before the token continues to the output."></canvas>
+      <figcaption>Memory inside the model: at a memory layer, the hidden state queries a learned table of key&ndash;value slots. The best-matching slots are read, and their values join the model&rsquo;s computation on the way to the output.</figcaption>
+    </figure>
+
+    <div class="objective-grid mn-reveal">
+      <div class="objective-card">
+        <div class="icon"><i class="fas fa-exchange-alt"></i></div>
+        <h4>Portable Memory</h4>
+        <p>Detaching learned memory from its source model and reusing it across model families and tokenizers through lightweight, target-side readers.</p>
+      </div>
+      <div class="objective-card">
+        <div class="icon"><i class="fas fa-random"></i></div>
+        <h4>Adaptive Memory</h4>
+        <p>Routing between direct learned-memory retrieval and generated memories, so that generated memory acts as a selective correction rather than a replacement.</p>
+      </div>
+    </div>
+
+    <h3 class="title is-3 mn-reveal" style="margin-top: 4rem;">Publications</h3>
+    <div class="publication-list mn-reveal">
+
+      <div class="publication-item">
+        <div class="publication-info">
+          <span class="venue">NeurIPS 2026</span>
+          <h5>Frozen Memory Is Not Enough: Rethinking External Memory as Extraction</h5>
+          <p style="font-size: 0.9rem; color: var(--text-secondary);">Mingyuan Li, Guangsheng Yu, Xu Wang, and Shaoxiong Ji</p>
+        </div>
+        <a href="../XMemTransfer/" class="btn-secondary" style="padding: 0.5rem 1.2rem; font-size: 0.7rem;">Read Paper</a>
+      </div>
+
+      <div class="publication-item">
+        <div class="publication-info">
+          <span class="venue">ICLR 2027</span>
+          <h5>MemoryAthena: Adaptive Routing over Latent and Generated Memories</h5>
+          <p style="font-size: 0.9rem; color: var(--text-secondary);">Mingyuan Li, Guangsheng Yu, Juyuan Zhang, Xu Wang, Zhibo Man, Haonan Zhang, and Shaoxiong Ji</p>
+        </div>
+        <a href="../MemoryATHENA/" class="btn-secondary" style="padding: 0.5rem 1.2rem; font-size: 0.7rem;">Read Paper</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Part 2: Memory Palace (Memory Mechanisms for LLM Agents) -->
+  <section class="narrative-section">
+    <div class="mn-reveal">
+      <h2 class="title is-2">Part 2 · Memory Palace: Memory Mechanisms for LLM Agents</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 0;">
+        Agents that act over many steps and sessions need to keep track of past actions, context, and acquired knowledge beyond a single context window. We study mechanisms for what agents should remember, how that memory is organized and retrieved, and how it is updated as tasks and environments change.
+      </p>
+    </div>
+
+    <figure class="mn-palace mn-reveal">
+      <canvas id="mnPalace" role="img" aria-label="Animation: a floor plan of a memory palace. An agent walks the corridor into rooms, places memories at spots, merges related ones, carries one back into its context, revises an outdated one and lets another fade."></canvas>
+      <figcaption id="mnPalaceCaption" aria-live="polite"></figcaption>
+    </figure>
+
+    <div class="objective-grid mn-reveal" style="margin-top: 2.5rem;">
+      <div class="objective-card mn-stage-card" data-stage="0" tabindex="0" role="button" aria-label="Show writing and consolidation in the memory palace">
+        <div class="icon"><i class="fas fa-pen"></i></div>
+        <h4>Writing &amp; Consolidation</h4>
+        <p>Deciding what an agent should store from its interactions, and how to summarize and consolidate experience into lasting memory.</p>
+        <span class="mn-hint">Show in the palace</span>
+      </div>
+      <div class="objective-card mn-stage-card" data-stage="1" tabindex="0" role="button" aria-label="Show retrieval in the memory palace">
+        <div class="icon"><i class="fas fa-search"></i></div>
+        <h4>Retrieval &amp; Context Management</h4>
+        <p>Bringing the right memories into the context at the right time across long-horizon, multi-step tasks.</p>
+        <span class="mn-hint">Show in the palace</span>
+      </div>
+      <div class="objective-card mn-stage-card" data-stage="2" tabindex="0" role="button" aria-label="Show updating and forgetting in the memory palace">
+        <div class="icon"><i class="fas fa-sync"></i></div>
+        <h4>Updating &amp; Forgetting</h4>
+        <p>Keeping agent memory accurate and compact by revising outdated entries and discarding what is no longer useful.</p>
+        <span class="mn-hint">Show in the palace</span>
+      </div>
+    </div>
+    <p class="mn-reveal" style="color: var(--text-secondary); margin-top: 3rem; text-align: center;">Publications from this part are in progress.</p>
+  </section>
+
+</main>
+
+</div>
+
+<footer class="footer">
+  <div>&copy; 2026 Omni Language AI Research.</div>
+  <div class="footer-logo-container">
+    <a href="https://turkunlp.org" target="_blank"><img src="../images/logos/turkunlp.png" alt="TurkuNLP" class="footer-logo" title="TurkuNLP"></a>
+    <a href="https://www.ellisinstitute.fi" target="_blank"><img src="../images/logos/ellis-logo_horizontal_black_2023-FINLAND.png" alt="ELLIS Institute Finland" class="footer-logo" title="ELLIS Institute Finland"></a>
+    <a href="https://www.utu.fi/en" target="_blank"><img src="../images/logos/UTU_logo_EN_RGB.png" alt="University of Turku" class="footer-logo" title="University of Turku"></a>
+  </div>
+  <a href="https://github.com/OLAResearch" style="color: inherit; font-size: 1.5rem; transition: var(--transition-smooth);"><i class="fab fa-github"></i></a>
+</footer>
+
+<script src="../static/js/main.js"></script>
+<!-- data-spa-run: re-executed by main.js after an in-site (view-transition) navigation -->
+<script src="./mnemosyne.js" data-spa-run></script>
+
+</body>
+</html>
