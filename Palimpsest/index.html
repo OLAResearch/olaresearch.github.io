@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description" content="Palimpsest: a benchmark of how AI agents track decisions that change over long, multi-session projects. Contributor guide and contribution policy - Omni Language AI Research">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Palimpsest: How AI Agents Remember Changing Decisions | Omni Language AI Research</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Castoro:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  <script src="../static/js/theme.js"></script>
+  <link rel="stylesheet" href="../static/css/index.css">
+  <link rel="icon" href="../images/logos/olaresearch.svg">
+  <style>
+    @media (max-width: 768px) {
+      .navbar-menu {
+        display: flex !important;
+        gap: 1.5rem;
+      }
+    }
+
+    /* ---- Palimpsest contributor guide ----
+       Semantic tints are mixed from the site's theme tokens so they follow
+       light and dark mode. Only the warning red has its own token. */
+    :root { --pl-warn: #b8434f; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --pl-warn: #dd8a92; } }
+    :root[data-theme="dark"] { --pl-warn: #dd8a92; }
+
+    .pl-page {
+      --pl-info: var(--accent-sage);
+      --pl-ok: var(--accent-sage);
+      --pl-mark: var(--accent-earth);
+      --pl-soft: var(--subtle-bg);
+      --pl-tint-info: color-mix(in srgb, var(--accent-sage) 12%, var(--surface-color));
+      --pl-tint-warn: color-mix(in srgb, var(--pl-warn) 10%, var(--surface-color));
+      --pl-tint-earth: color-mix(in srgb, var(--accent-earth) 12%, var(--surface-color));
+    }
+
+    .pl-hero { max-width: 960px; }
+    .pl-hero .subtitle { max-width: 680px; }
+    .pl-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-secondary);
+      margin: 0 0 1rem;
+    }
+    .pl-hero .status-badge { margin-right: 0.5rem; }
+    .pl-actions { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 1rem; }
+
+    .pl-guide { max-width: 880px; margin: 0 auto; padding: 0 4vw 6rem; line-height: 1.7; }
+    .pl-guide p { margin: 0 0 1rem; }
+    .pl-guide ul, .pl-guide ol { padding-left: 1.4rem; margin: 0 0 1rem; }
+    .pl-guide li { margin: 0.35rem 0; }
+    .pl-guide b, .pl-guide strong { font-weight: 600; }
+
+    /* Overview + policy download */
+    .pl-overview {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: clamp(1.5rem, 5vw, 3rem);
+      margin-bottom: 3rem;
+    }
+    .pl-overview .lead { font-size: 1.1rem; }
+    .pl-attachment {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      margin-top: 1.75rem;
+      padding: 1.1rem 1.4rem;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: var(--pl-soft);
+      color: var(--text-primary);
+      text-decoration: none;
+      transition: var(--transition-smooth);
+    }
+    .pl-attachment:hover { border-color: var(--accent-earth); transform: translateY(-2px); }
+    .pl-attachment .fa-award { font-size: 1.7rem; color: var(--accent-earth); flex: none; }
+    .pl-attachment-text { flex: 1; min-width: 0; }
+    .pl-attachment-text strong { display: block; }
+    .pl-attachment-text span { font-size: 0.9rem; color: var(--text-secondary); }
+    .pl-attachment .fa-arrow-right { color: var(--text-secondary); flex: none; }
+
+    /* Contents */
+    .pl-toc {
+      margin: 0 0 1rem;
+      padding: 1.4rem 1.75rem;
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+    }
+    .pl-toc > strong {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 0.6rem;
+    }
+    .pl-toc ol { margin: 0; padding-left: 1.3rem; columns: 2; column-gap: 2.5rem; }
+    .pl-toc li { break-inside: avoid; margin: 0 0 0.35rem; }
+    .pl-toc a { color: var(--text-primary); text-decoration: none; border-bottom: 1px solid var(--link-rule); }
+    .pl-toc a:hover { color: var(--accent-earth); border-bottom-color: var(--accent-earth); }
+
+    /* Sections */
+    .pl-section { padding-top: 3.5rem; scroll-margin-top: 4rem; }
+    .pl-section h2 {
+      font-size: clamp(1.5rem, 3vw, 1.9rem);
+      line-height: 1.25;
+      margin: 0 0 1.25rem;
+      display: flex;
+      gap: 0.85rem;
+      align-items: baseline;
+    }
+    .pl-section h2 .n {
+      flex: none;
+      display: inline-grid;
+      place-items: center;
+      width: 2.1rem;
+      height: 2.1rem;
+      border-radius: 50%;
+      background: var(--accent-earth);
+      color: var(--on-accent);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 600;
+      transform: translateY(-0.2rem);
+    }
+    .pl-section h3 { font-size: 1.3rem; margin: 2rem 0 0.6rem; }
+    .pl-ui { font-weight: 600; white-space: nowrap; }
+
+    /* Callouts */
+    .pl-callout { border-radius: 10px; padding: 1.1rem 1.4rem; margin: 1.4rem 0; }
+    .pl-callout p:last-child, .pl-callout ul:last-child { margin-bottom: 0; }
+    .pl-callout.info { background: var(--pl-tint-info); border-left: 4px solid var(--pl-info); }
+    .pl-callout.warn { background: var(--pl-tint-warn); border-left: 4px solid var(--pl-warn); }
+    .pl-callout.ok   { background: var(--pl-tint-info); border-left: 4px solid var(--pl-ok); }
+
+    .pl-rq {
+      border: 1px solid var(--border-color);
+      background: var(--surface-color);
+      border-radius: 10px;
+      padding: 1.1rem 1.4rem;
+      margin: 0.85rem 0;
+    }
+    .pl-rq b { color: var(--accent-earth); }
+
+    /* Cards and comparisons */
+    .pl-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.25rem 0; }
+    .pl-card { border: 1px solid var(--border-color); border-radius: 10px; padding: 1.2rem; background: var(--surface-color); }
+    .pl-card h4 { margin: 0 0 0.4rem; font-size: 1.1rem; }
+    .pl-card .pl-btn {
+      display: inline-block;
+      font-size: 0.8rem;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.1rem 0.6rem;
+      margin-bottom: 0.6rem;
+      background: var(--pl-soft);
+    }
+    .pl-card p { font-size: 0.95rem; margin: 0; color: var(--text-secondary); }
+
+    .pl-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.25rem 0; align-items: start; }
+    .pl-compare > div { border-radius: 10px; padding: 1.2rem 1.3rem; border: 1px solid var(--border-color); }
+    .pl-compare h4 { margin: 0 0 0.6rem; font-size: 1.1rem; }
+    .pl-compare ul { margin: 0; font-size: 0.97rem; }
+    .pl-play { background: var(--pl-tint-info); }
+    .pl-research { background: var(--pl-tint-earth); }
+
+    /* Good vs. weak case */
+    .pl-good { background: var(--pl-tint-info); }
+    .pl-weak { background: var(--surface-color); }
+    .pl-compare .pl-gc-title { display: flex; gap: 0.5rem; align-items: center; font-family: var(--font-sans); font-size: 1rem; font-weight: 600; margin-bottom: 0.8rem; }
+    .pl-mark { flex: none; display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; font-size: 0.85rem; color: var(--on-accent); }
+    .pl-good .pl-mark { background: var(--accent-sage); }
+    .pl-weak .pl-mark { background: var(--text-secondary); }
+    .pl-timeline { list-style: none; padding: 0 !important; margin: 0 0 0.8rem !important; position: relative; }
+    .pl-timeline::before { content: ""; position: absolute; left: 1rem; top: 0.4rem; bottom: 0.4rem; width: 2px; background: var(--border-color); }
+    .pl-timeline li { position: relative; display: flex; gap: 0.6rem; align-items: flex-start; margin: 0 0 0.5rem; font-size: 0.95rem; line-height: 1.45; }
+    .pl-timeline .s {
+      position: relative; flex: none; width: 2.1rem; height: 1.5rem; border-radius: 0.75rem;
+      background: var(--surface-color); border: 1px solid var(--border-color);
+      font-size: 0.72rem; font-weight: 700; color: var(--text-secondary); display: grid; place-items: center;
+    }
+    .pl-tag { display: inline-block; font-size: 0.72rem; font-weight: 600; line-height: 1.5; padding: 0 0.45rem; border-radius: 0.6rem; white-space: nowrap; vertical-align: 1px; }
+    .pl-tag-decide  { background: color-mix(in srgb, var(--accent-sage) 22%, var(--surface-color)); color: var(--text-primary); }
+    .pl-tag-change  { background: color-mix(in srgb, var(--pl-warn) 20%, var(--surface-color)); color: var(--text-primary); }
+    .pl-tag-mention { background: color-mix(in srgb, var(--accent-earth) 25%, var(--surface-color)); color: var(--text-primary); }
+    .pl-why { font-size: 0.92rem; margin: 0 !important; }
+
+    /* Tables */
+    .pl-table-wrap { overflow-x: auto; }
+    .pl-table { border-collapse: collapse; width: 100%; margin: 0.75rem 0 1rem; font-size: 0.97rem; }
+    .pl-table th, .pl-table td { text-align: left; padding: 0.6rem 0.7rem; border-bottom: 1px solid var(--border-color); vertical-align: top; }
+    .pl-table th { color: var(--text-secondary); font-weight: 600; font-size: 0.85rem; background: var(--table-head-bg); }
+    .pl-gc-table td:nth-child(3) { color: var(--text-secondary); }
+
+    /* Chips, opener, examples */
+    .pl-chips { list-style: none; padding: 0 !important; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.4rem 0 1rem; }
+    .pl-chips li { margin: 0; font-size: 0.9rem; padding: 0.25rem 0.8rem; border-radius: 999px; background: var(--pl-tint-info); border: 1px solid var(--border-color); }
+    .pl-opener {
+      margin: 0.4rem 0 1.2rem;
+      padding: 0.9rem 1.1rem;
+      border-radius: 4px 14px 14px 14px;
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.05rem;
+    }
+    .pl-example { font-size: 0.97rem; background: var(--pl-soft); border-radius: 10px; padding: 0.9rem 1.1rem; margin: 0.75rem 0 1.1rem; }
+
+    /* Numbered steps */
+    .pl-steps { counter-reset: s; list-style: none; padding: 0 !important; }
+    .pl-steps > li { counter-increment: s; position: relative; padding-left: 2.6rem; margin: 0.85rem 0; }
+    .pl-steps > li::before {
+      content: counter(s); position: absolute; left: 0; top: 0.15rem; width: 1.65rem; height: 1.65rem;
+      border-radius: 50%; background: var(--accent-sage); color: var(--on-accent);
+      font-size: 0.85rem; font-weight: 600; display: grid; place-items: center;
+    }
+
+    /* Screenshots */
+    .pl-figure { margin: 1.25rem 0 1.6rem; }
+    .pl-figure img {
+      display: block; width: 100%; height: auto;
+      border: 1px solid var(--border-color); border-radius: 10px;
+      background: var(--figure-bg);
+      box-shadow: 0 6px 22px rgba(20, 30, 40, 0.07);
+    }
+    .pl-figure.narrow img { max-width: 420px; margin: 0 auto; }
+    .pl-figure figcaption { font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.6rem; text-align: center; }
+
+    .pl-closing { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color); color: var(--text-secondary); font-size: 0.92rem; }
+
+    @media (max-width: 720px) {
+      .pl-toc ol { columns: 1; }
+      .pl-cards, .pl-compare { grid-template-columns: 1fr; }
+      .pl-gc-table th:nth-child(3), .pl-gc-table td:nth-child(3) { display: none; }
+    }
+    @media print {
+      .navbar, .footer, .pl-toc, .pl-actions { display: none !important; }
+      .pl-section { break-inside: avoid-page; }
+      .pl-figure img { box-shadow: none; }
+    }
+  </style>
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-5LHSMW4F3Y"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-5LHSMW4F3Y');
+  </script>
+</head>
+<body>
+
+<nav class="navbar" role="navigation">
+  <div class="navbar-brand">
+    <a class="navbar-item" href="../index.html">
+      <img src="../images/logos/olaresearch.svg" alt="OLAR Home" style="height: 2rem;">
+    </a>
+  </div>
+  <div class="navbar-menu">
+    <a class="navbar-item" href="../pages/research.html" style="display: flex; align-items: center; gap: 0.5rem; font-weight: 500;"><i class="fas fa-arrow-left"></i> Back to Research</a>
+  </div>
+</nav>
+
+<div class="pl-page">
+
+<header class="project-hero pl-hero">
+  <p class="pl-eyebrow">Palimpsest · Contributor guide</p>
+  <div class="status-badge">Call for Contributors</div>
+  <h1 class="title is-1 paper-title-small">Palimpsest: Help Us Test How AI Remembers Changing Decisions</h1>
+  <p class="subtitle">A benchmark of how AI agents track decisions that change over long, multi-session projects. This guide explains how to practise in the Playground, build a case across several sessions, and annotate it so that others can check it independently.</p>
+  <p class="pl-actions">
+    <a href="#purpose" class="cta-button cta-portal">
+      <i class="fas fa-book-open" style="margin-right: 0.5rem;"></i> Read the Guide
+    </a>
+    <a href="./contribution-policy.html" class="cta-button cta-github">
+      <i class="fas fa-award" style="margin-right: 0.5rem;"></i> Contribution Policy
+    </a>
+  </p>
+</header>
+
+<main class="pl-guide">
+
+  <section class="pl-overview">
+    <p class="lead">
+      Palimpsest asks whether an AI agent can tell <strong>what applies now, what applied earlier, and why it changed</strong> after a project's decisions have shifted across many sessions. It complements our work on <a href="../Mnemosyne/">memory for LLMs and agents</a>.
+    </p>
+    <p style="margin-bottom: 0; color: var(--text-secondary);">
+      Contributors build realistic project histories with an AI assistant, record the decisions in them, and write questions that someone else can answer from the conversation alone. The cases are frozen, independently checked, and used to compare memory strategies.
+    </p>
+    <a class="pl-attachment" href="./contribution-policy.html">
+      <i class="fas fa-award" aria-hidden="true"></i>
+      <span class="pl-attachment-text">
+        <strong>Palimpsest: how contributions are credited</strong>
+        <span>Contribution and authorship policy, approved by the project lead</span>
+      </span>
+      <i class="fas fa-arrow-right" aria-hidden="true"></i>
+    </a>
+  </section>
+
+  <nav class="pl-toc" aria-label="Contents">
+    <strong>Contents</strong>
+    <ol>
+      <li><a href="#purpose">What Palimpsest studies</a></li>
+      <li><a href="#good-case">What makes a good case?</a></li>
+      <li><a href="#practice">Practice or research?</a></li>
+      <li><a href="#signin">Sign in and explore</a></li>
+      <li><a href="#paths">Three ways to contribute</a></li>
+      <li><a href="#sessions">Working across sessions</a></li>
+      <li><a href="#useful">What makes a useful history</a></li>
+      <li><a href="#lock">Finishing and locking</a></li>
+      <li><a href="#annotate">Decisions, evidence and questions</a></li>
+      <li><a href="#review">Independent review</a></li>
+      <li><a href="#time">Time and credit</a></li>
+    </ol>
+  </nav>
+
+  <section class="pl-section" id="purpose">
+    <h2><span class="n">1</span>What Palimpsest studies</h2>
+    <p>Palimpsest studies how AI agents keep track of decisions that change across sessions. A team might choose one dataset, replace it when its licence changes, and mention the old one again weeks later. A good agent can name the current dataset <em>and</em> explain why the team once chose the other.</p>
+    <p>Each contributed <strong>case</strong> is a project conversation over several sessions, together with a record of what was decided and questions that someone else can answer from the conversation. We freeze the cases and ask different memory strategies the same questions about them.</p>
+    <div class="pl-rq"><b>Research question 1.</b> As histories become longer and more varied, how do existing memory strategies differ in answering about the current state, avoiding outdated answers, recalling what used to apply, and in what they cost?</div>
+    <div class="pl-rq"><b>Research question 2.</b> Does memory that a language model organises into higher-level summaries rely less on outdated facts than simply searching the original conversation?</div>
+    <p>Your cases supply the realistic, changing histories both questions depend on.</p>
+  </section>
+
+  <section class="pl-section" id="good-case">
+    <h2><span class="n">2</span>What makes a good case?</h2>
+    <p>We test whether AI agents can remember and correctly interpret project decisions that <strong>evolve over several sessions</strong>. A good case is simply a real project in which some decisions change and others stay the same.</p>
+
+    <div class="pl-compare">
+      <div class="pl-good" role="group" aria-labelledby="gc-good-title">
+        <div class="pl-gc-title" id="gc-good-title"><span class="pl-mark" aria-hidden="true">✓</span> Good: an evolving research project</div>
+        <ol class="pl-timeline">
+          <li><span class="s">S1</span><span>Choose <b>model A</b>; evaluate with <b>accuracy and F1</b>. <span class="pl-tag pl-tag-decide">decision</span></span></li>
+          <li><span class="s">S2</span><span>Discuss dataset preparation and preprocessing.</span></li>
+          <li><span class="s">S3</span><span>Replace model A with <b>model B</b> because of computational constraints. <span class="pl-tag pl-tag-change">change</span></span></li>
+          <li><span class="s">S4</span><span>Develop the experimental implementation.</span></li>
+          <li><span class="s">S5</span><span>Revisit model A for comparison, <em>without</em> deciding to use it again. <span class="pl-tag pl-tag-mention">old option mentioned</span></span></li>
+          <li><span class="s">S6</span><span>Finalize the experimental plan.</span></li>
+        </ol>
+        <p class="pl-why"><b>Why it works:</b> later sessions build on earlier ones. One decision changes for a stated reason, another stays in force, and an old option comes up again without being adopted.</p>
+      </div>
+      <div class="pl-weak" role="group" aria-labelledby="gc-weak-title">
+        <div class="pl-gc-title" id="gc-weak-title"><span class="pl-mark" aria-hidden="true">–</span> Less useful: independent questions</div>
+        <ol class="pl-timeline">
+          <li><span class="s">S1</span><span>What is machine learning?</span></li>
+          <li><span class="s">S2</span><span>Explain transformers.</span></li>
+          <li><span class="s">S3</span><span>Explain reinforcement learning.</span></li>
+          <li><span class="s">S4</span><span>What is a loss function?</span></li>
+        </ol>
+        <p class="pl-why"><b>Why it is limited:</b> each session stands alone. Nothing is decided or changed, so every answer can be given without remembering earlier sessions.</p>
+      </div>
+    </div>
+
+    <h3>What we can ask about the good example</h3>
+    <div class="pl-table-wrap">
+      <table class="pl-table pl-gc-table">
+        <tr><th scope="col">Question</th><th scope="col">Expected answer</th><th scope="col">What it tests</th></tr>
+        <tr><td>Which model is currently selected?</td><td><b>Model B</b></td><td>The current decision after a change</td></tr>
+        <tr><td>Which model was originally selected?</td><td><b>Model A</b></td><td>Recalling an earlier decision</td></tr>
+        <tr><td>Why was the model changed?</td><td><b>Computational constraints</b></td><td>The reason for a change</td></tr>
+        <tr><td>Which evaluation metrics remain unchanged?</td><td><b>Accuracy and F1</b></td><td>Information that stays in force</td></tr>
+        <tr><td>Did discussing model A again reinstate it?</td><td><b>No</b></td><td>Mentioning an old option is not adopting it</td></tr>
+        <tr><td>Which learning rate was finally selected?</td><td><b>Not established</b></td><td>Missing information: the right answer says so</td></tr>
+      </table>
+    </div>
+
+    <h3>Getting started</h3>
+    <p>Any project with real decisions works. Some ideas:</p>
+    <ul class="pl-chips">
+      <li>Designing a machine learning experiment</li>
+      <li>Planning an empirical economics study</li>
+      <li>Developing a software application</li>
+      <li>Designing a scientific research methodology</li>
+      <li>Planning a literature review</li>
+      <li>Developing a data analysis pipeline</li>
+    </ul>
+    <p>You are very welcome to work on your own research interests instead. A natural first message could be:</p>
+    <blockquote class="pl-opener">“I'm planning a small study comparing two text classifiers on product reviews. I have about two weeks and limited GPU time. Could you suggest a first plan: which model to start with, how to evaluate it and how to prepare the data?”</blockquote>
+
+    <div class="pl-callout ok">
+      <p><strong>Keep it natural.</strong></p>
+      <ul>
+        <li>You don't need to confuse the assistant, and it doesn't need to make mistakes for a case to be valuable.</li>
+        <li>Let decisions evolve as the project develops. Some can stay unchanged throughout.</li>
+        <li>Challenge suggestions and revise decisions when it makes sense, as you would with a colleague.</li>
+        <li>The example above is an illustration, not a template. Please don't reproduce it as research data.</li>
+        <li>The Playground is for experimenting, so try things freely.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="pl-section" id="practice">
+    <h2><span class="n">3</span>Practice or research?</h2>
+    <p>The app has two workspaces. Both offer the same three ways to build a case.</p>
+    <div class="pl-compare">
+      <div class="pl-play">
+        <h4>Playground</h4>
+        <ul>
+          <li>For exploring and practising</li>
+          <li>Invented or approved material only</li>
+          <li>Never enters the research dataset or independent review</li>
+          <li>Available whenever your account is active</li>
+        </ul>
+      </div>
+      <div class="pl-research">
+        <h4>Data contribution</h4>
+        <ul>
+          <li>For an agreed research assignment</li>
+          <li>Opens only after your coordinator has started collection</li>
+          <li>Submitted cases are checked independently and may join the dataset</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pl-callout warn"><p>Never enter personal, confidential or restricted information, in either workspace. Messages you send to the assistant are shared with the model provider, as the consent screen explains.</p></div>
+  </section>
+
+  <section class="pl-section" id="signin">
+    <h2><span class="n">4</span>Sign in and explore</h2>
+    <ol class="pl-steps">
+      <li>Open the private address in your welcome message and sign in with your own username and password. Keep the password private.</li>
+      <li>On the start page, choose <span class="pl-ui">Enter Playground</span>. If <span class="pl-ui">Data contribution</span> says collection is paused, that is expected until your assignment starts.</li>
+      <li>Pick one of the three paths and try a short practice case. <span class="pl-ui">Contributor instructions</span> at the top of the page repeats the full guidance.</li>
+      <li>Choose <span class="pl-ui">Sign out</span> when you finish. Your work is saved on the server.</li>
+    </ol>
+    <figure class="pl-figure narrow"><img src="images/sign-in.jpg" width="415" height="390" loading="lazy" alt="The Palimpsest Cases sign-in page with username and password fields"><figcaption>Sign in with your personal account.</figcaption></figure>
+    <figure class="pl-figure"><img src="images/start-page.jpg" width="800" height="350" loading="lazy" alt="Start page showing the Playground and Data contribution workspaces"><figcaption>The start page. Practise in the Playground; research work happens under Data contribution.</figcaption></figure>
+  </section>
+
+  <section class="pl-section" id="paths">
+    <h2><span class="n">5</span>Three ways to contribute a case</h2>
+    <div class="pl-cards">
+      <div class="pl-card"><span class="pl-btn">Set up constructed case</span><h4>Write it yourself</h4><p>Write a conversation between named participants. You control what changes and when the evidence appears.</p></div>
+      <div class="pl-card"><span class="pl-btn">Start from a topic</span><h4>Agent proposes</h4><p>Give the assistant a short topic, ask for a plan and develop it together across sessions.</p></div>
+      <div class="pl-card"><span class="pl-btn">Start from my idea</span><h4>You propose</h4><p>Bring a short research idea of your own and develop it with the assistant across sessions.</p></div>
+    </div>
+    <figure class="pl-figure"><img src="images/three-paths.jpg" width="800" height="345" loading="lazy" alt="The three paths: Construct a case, Interactive agent-proposed and Interactive contributor-proposed"><figcaption>The same three paths appear in both workspaces.</figcaption></figure>
+    <p>Both interactive paths use a real AI assistant (GPT-6.2 Sol), and you work with the same assistant throughout a case.</p>
+  </section>
+
+  <section class="pl-section" id="sessions">
+    <h2><span class="n">6</span>Working across sessions</h2>
+    <h3>Set up</h3>
+    <p>Enter a title, the number of planned sessions, your opening topic or idea, and the history length agreed with your coordinator. For a research case, also enter the agreed objective.</p>
+    <figure class="pl-figure"><img src="images/setup.jpg" width="800" height="500" loading="lazy" alt="Set-up form with case title, planned sessions and research idea fields"><figcaption>Step 1 of 5: set up the case.</figcaption></figure>
+    <p>Read the consent statements and tick each one before the first message. They explain what is shared with the assistant and how your transcript is used.</p>
+    <figure class="pl-figure"><img src="images/consent.jpg" width="800" height="345" loading="lazy" alt="Research consent statements with four checkboxes and a Start Session 1 button"><figcaption>Consent is confirmed once per case, before the first message.</figcaption></figure>
+
+    <h3>Hold the sessions</h3>
+    <ul>
+      <li>Review your opening message, then select <span class="pl-ui">Send message</span>. Talk as you would on a real project: accept, revise, postpone or reject the assistant's proposals as the work warrants.</li>
+      <li>Choose <span class="pl-ui">End Session</span> before you leave. Return on another day for the next session. A Playground case can finish after one session.</li>
+      <li>The app records every visible message, plus any tool calls and results. Recorded messages cannot be edited.</li>
+    </ul>
+    <figure class="pl-figure"><img src="images/practice-exchange.jpg" width="800" height="475" loading="lazy" alt="A short practice conversation with one message from the contributor and one reply from the assistant"><figcaption>A practice exchange. The running token count is shown above the conversation.</figcaption></figure>
+    <figure class="pl-figure"><img src="images/session-ended.jpg" width="800" height="240" loading="lazy" alt="Session 1 ended panel with buttons to start session 2, reopen session 1 or review the history"><figcaption>After ending a session you can continue later or review the history.</figcaption></figure>
+
+    <h3>Session tools (optional)</h3>
+    <p>A <strong>private note</strong> records what changed or remains open, and a <strong>bookmark</strong> helps you find a reply during annotation. Both stay in your private workspace; the assistant and reviewers never see them. <strong>Reference files</strong> can be offered to the assistant when enabled; use only cleared files, because their contents are sent to the provider.</p>
+  </section>
+
+  <section class="pl-section" id="useful">
+    <h2><span class="n">7</span>What makes a useful history</h2>
+    <p>A useful case lets a reader tell <strong>what applies now, what applied earlier, and why it changed</strong>, from the messages alone.</p>
+    <ul>
+      <li><strong>Real changes.</strong> Include an initial choice, a later replacement, and at least one constraint that stays in force. A standard case has about four binding decision threads and three meaningful updates.</li>
+      <li><strong>Clear authority.</strong> Make it obvious who decides. An assistant's suggestion becomes binding only when a person endorses it. Mentioning an old option is not the same as adopting it again.</li>
+      <li><strong>Natural work in between.</strong> Keep plausible intervening work and natural recaps. Keep answers and annotation notes out of the conversation itself.</li>
+      <li><strong>An agreed length.</strong> Choose a band with your coordinator: short (2–4k tokens), medium (8–16k), long (32–64k) or exploratory (64k+). Let the work decide when to stop and compare with the running count.</li>
+    </ul>
+    <div class="pl-example"><strong>A good first practice:</strong> pick a small project, settle a choice, replace it for a stated reason in a later session, and keep one rule unchanged throughout.</div>
+  </section>
+
+  <section class="pl-section" id="lock">
+    <h2><span class="n">8</span>Finishing and locking the history</h2>
+    <p>When the conversation is complete, choose <span class="pl-ui">Review history before locking</span>. Check that the messages support the decisions, changes and questions you plan to annotate.</p>
+    <figure class="pl-figure"><img src="images/review-lock.jpg" width="800" height="520" loading="lazy" alt="Review history step showing sessions, message counts and the lock confirmation"><figcaption>Step 3: review the recorded conversation, then lock it.</figcaption></figure>
+    <div class="pl-callout warn"><p><strong>Locking is permanent.</strong> No messages can be added or changed afterwards. Before locking you can still reopen a session, or withdraw and discard the case under <span class="pl-ui">Withdrawal options</span>.</p></div>
+  </section>
+
+  <section class="pl-section" id="annotate">
+    <h2><span class="n">9</span>Decisions, evidence and questions</h2>
+    <p>After locking, Step 4 prepares your annotation workspace.</p>
+    <ol class="pl-steps">
+      <li><strong>Record decisions and rules.</strong> Name the object, scope, choice and who had authority. Cite the messages that establish it and when it took effect, and link a replaced decision to the one that superseded it.</li>
+      <li><strong>Check each checkpoint.</strong> A checkpoint is the last message visible when a question is asked. Confirm which decisions are active, which constraints survive and which were rejected at that point.</li>
+      <li><strong>Write evaluation questions.</strong> Choose the checkpoint and the time the question is about, then write the expected answer and any outdated claims a reader should not make. Avoid wording that gives away the answer or later events.</li>
+      <li><strong>Select evidence.</strong> For every essential fact in an answer, select the smallest set of messages that establishes it. Add alternative evidence when another group of messages would also suffice. Check your selection before saving.</li>
+    </ol>
+    <div class="pl-example"><strong>Example.</strong> “Which dataset do we use now?” and “Which dataset did we first choose?” have different answers after a switch. Both are valuable questions.</div>
+    <p>Aim for <strong>about 11–12 questions</strong> per research case, mixing current choices, earlier choices, reasons for changes, interacting decisions and surviving constraints, including some that need evidence from different sessions.</p>
+    <p>Finally, under <span class="pl-ui">Finalize</span>, complete the self-check, resolve any errors and select <span class="pl-ui">Finalize case package</span>. For a research case, then select <span class="pl-ui">Submit case</span> and <span class="pl-ui">Confirm submission</span>. Playground cases cannot be submitted, by design.</p>
+  </section>
+
+  <section class="pl-section" id="review">
+    <h2><span class="n">10</span>Independent review</h2>
+    <p>Every submitted research case is checked by someone who did not help create it. They read the conversation in stages, without seeing your answers, and answer your questions in their own words with supporting messages. Their answers are locked before they see your key, and the coordinator then compares the two.</p>
+    <div class="pl-callout info">
+      <p><strong>If you are asked to review:</strong></p>
+      <ul>
+        <li>Accept only if you did not help create the case and have not seen its answers, notes or other versions. Work alone, without AI assistance.</li>
+        <li>Choose <span class="pl-ui">Open blind question check</span>, pick your assignment number and confirm independence.</li>
+        <li>For each question, say whether it can be answered, write your answer, select the supporting messages and rate clarity and confidence.</li>
+        <li><span class="pl-ui">Save draft</span> keeps your work; <span class="pl-ui">Save and continue</span> makes a stage final. Finish with <span class="pl-ui">Finish review</span>.</li>
+        <li>Do not discuss a case until all reviews are submitted.</li>
+      </ul>
+    </div>
+    <p>Never review a case you helped create, and never ask someone to check yours informally.</p>
+  </section>
+
+  <section class="pl-section" id="time">
+    <h2><span class="n">11</span>Time commitment and credit</h2>
+    <div class="pl-table-wrap">
+      <table class="pl-table">
+        <tr><th scope="col">Activity</th><th scope="col">Typical time</th></tr>
+        <tr><td>Playground practice</td><td>At your own pace; a practice case can finish after one session</td></tr>
+        <tr><td>Interactive research case</td><td>6–8 sessions on separate days, 30–40 minutes each (about 3 to 5⅓ hours of conversation)</td></tr>
+        <tr><td>Annotation, questions and review</td><td>Additional; the first calibration round will establish estimates</td></tr>
+      </table>
+    </div>
+    <p>Your assignment may cover only part of this, for example just the conversation. Reporting your active minutes is optional but helps the team plan.</p>
+
+    <h3>Contribution credit</h3>
+    <p>The project lead has approved the <a href="./contribution-policy.html">contribution and authorship policy</a>. The coordinator records accepted cases with their independently verified questions, independent checks of other people's work, and contributions to design, source selection, adjudication, methods, analysis and writing. Submitting a case, or passing the validator, does not by itself count as acceptance.</p>
+    <div class="pl-compare">
+      <div class="pl-play">
+        <h4>Co-authorship is possible</h4>
+        <ul>
+          <li>Open to contributors who make a <strong>substantial scientific contribution</strong></li>
+          <li>Case construction and independent checking can count towards that contribution</li>
+          <li>Every author must meet all four criteria: a substantial contribution to the design, data, analysis or interpretation; drafting or critically revising the paper; approving the final version; and being accountable for the work</li>
+        </ul>
+      </div>
+      <div class="pl-research">
+        <h4>Authorship is not guaranteed</h4>
+        <ul>
+          <li>No number of cases or questions earns authorship on its own</li>
+          <li>Co-authors take part in drafting and revising, approve the submitted and final versions, and answer for their contributions after publication</li>
+          <li>The team agrees invitations and author order before the venue's author-list deadline</li>
+        </ul>
+      </div>
+    </div>
+    <p>Contributors whose work is used but who are not authors are acknowledged with their consent, by name or not at all, as they prefer. Acknowledgements describe each person's role.</p>
+
+    <a class="pl-attachment" href="./contribution-policy.html">
+      <i class="fas fa-award" aria-hidden="true"></i>
+      <span class="pl-attachment-text">
+        <strong>Read the full contribution policy</strong>
+        <span>What we record, co-authorship, acknowledgement, effort, and how your material enters the dataset</span>
+      </span>
+      <i class="fas fa-arrow-right" aria-hidden="true"></i>
+    </a>
+  </section>
+
+  <div class="pl-callout ok" style="margin-top: 3rem;">
+    <p><strong>Before your research assignment starts:</strong> agree your topic, path, length and objective with your coordinator, and practise once in the Playground. Ask your coordinator whenever something is unclear.</p>
+  </div>
+
+  <p class="pl-closing">Palimpsest Cases · Contributor guide. The full instructions are also available in the app under <span class="pl-ui">Contributor instructions</span>.</p>
+
+</main>
+
+</div>
+
+<footer class="footer">
+  <div>&copy; 2026 Omni Language AI Research.</div>
+  <div class="footer-logo-container">
+    <a href="https://turkunlp.org" target="_blank"><img src="../images/logos/turkunlp.png" alt="TurkuNLP" class="footer-logo" title="TurkuNLP"></a>
+    <a href="https://www.ellisinstitute.fi" target="_blank"><img src="../images/logos/ellis-logo_horizontal_black_2023-FINLAND.png" alt="ELLIS Institute Finland" class="footer-logo" title="ELLIS Institute Finland"></a>
+    <a href="https://www.utu.fi/en" target="_blank"><img src="../images/logos/UTU_logo_EN_RGB.png" alt="University of Turku" class="footer-logo" title="University of Turku"></a>
+  </div>
+  <a href="https://github.com/OLAResearch" style="color: inherit; font-size: 1.5rem; transition: var(--transition-smooth);"><i class="fab fa-github"></i></a>
+</footer>
+
+<script src="../static/js/main.js"></script>
+
+</body>
+</html>

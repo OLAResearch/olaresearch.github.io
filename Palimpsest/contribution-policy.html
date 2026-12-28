@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description" content="Palimpsest contribution policy: how contributions to the Palimpsest benchmark are recorded, credited and acknowledged - Omni Language AI Research">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Palimpsest: How Contributions Are Credited | Omni Language AI Research</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Castoro:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  <script src="../static/js/theme.js"></script>
+  <link rel="stylesheet" href="../static/css/index.css">
+  <link rel="icon" href="../images/logos/olaresearch.svg">
+  <style>
+    @media (max-width: 768px) {
+      .navbar-menu {
+        display: flex !important;
+        gap: 1.5rem;
+      }
+    }
+
+    :root { --pl-warn: #b8434f; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --pl-warn: #dd8a92; } }
+    :root[data-theme="dark"] { --pl-warn: #dd8a92; }
+
+    .pl-hero { max-width: 880px; }
+    .pl-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-secondary);
+      margin: 0 0 1rem;
+    }
+    .pl-hero .subtitle { max-width: 680px; }
+
+    .pl-policy { max-width: 880px; margin: 0 auto; padding: 0 4vw 6rem; line-height: 1.7; }
+    .pl-policy p { margin: 0 0 1rem; }
+    .pl-policy ul, .pl-policy ol { padding-left: 1.4rem; margin: 0 0 1rem; }
+    .pl-policy li { margin: 0.4rem 0; }
+    .pl-policy strong { font-weight: 600; }
+
+    .pl-section { padding-top: 3rem; }
+    .pl-section:first-child { padding-top: 0; }
+    .pl-section h2 {
+      font-size: clamp(1.5rem, 3vw, 1.9rem);
+      line-height: 1.25;
+      margin: 0 0 1.1rem;
+      display: flex;
+      gap: 0.85rem;
+      align-items: center;
+    }
+    .pl-section h2 i {
+      flex: none;
+      display: inline-grid;
+      place-items: center;
+      width: 2.1rem;
+      height: 2.1rem;
+      border-radius: 50%;
+      background: var(--subtle-bg);
+      border: 1px solid var(--border-color);
+      color: var(--accent-earth);
+      font-size: 0.9rem;
+    }
+
+    .pl-criteria { counter-reset: c; list-style: none; padding: 0 !important; }
+    .pl-criteria > li {
+      counter-increment: c;
+      position: relative;
+      padding: 0.85rem 1.1rem 0.85rem 3.4rem;
+      margin: 0.6rem 0;
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+    }
+    .pl-criteria > li::before {
+      content: counter(c);
+      position: absolute; left: 1rem; top: 0.95rem;
+      width: 1.65rem; height: 1.65rem; border-radius: 50%;
+      background: var(--accent-sage); color: var(--on-accent);
+      font-size: 0.85rem; font-weight: 600; display: grid; place-items: center;
+    }
+    .pl-criteria .note { display: block; font-size: 0.92rem; color: var(--text-secondary); }
+
+    .pl-callout { border-radius: 10px; padding: 1.1rem 1.4rem; margin: 1.4rem 0; }
+    .pl-callout p:last-child { margin-bottom: 0; }
+    .pl-callout.warn {
+      background: color-mix(in srgb, var(--pl-warn) 10%, var(--surface-color));
+      border-left: 4px solid var(--pl-warn);
+    }
+    .pl-callout.info {
+      background: color-mix(in srgb, var(--accent-sage) 12%, var(--surface-color));
+      border-left: 4px solid var(--accent-sage);
+    }
+
+    .pl-back { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color); }
+  </style>
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-5LHSMW4F3Y"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-5LHSMW4F3Y');
+  </script>
+</head>
+<body>
+
+<nav class="navbar" role="navigation">
+  <div class="navbar-brand">
+    <a class="navbar-item" href="../index.html">
+      <img src="../images/logos/olaresearch.svg" alt="OLAR Home" style="height: 2rem;">
+    </a>
+  </div>
+  <div class="navbar-menu">
+    <a class="navbar-item" href="./" style="display: flex; align-items: center; gap: 0.5rem; font-weight: 500;"><i class="fas fa-arrow-left"></i> Back to Palimpsest</a>
+  </div>
+</nav>
+
+<header class="project-hero pl-hero">
+  <p class="pl-eyebrow">Palimpsest · Contribution policy</p>
+  <div class="status-badge">Approved by the project lead</div>
+  <h1 class="title is-1 paper-title-small">How Contributions Are Credited</h1>
+  <p class="subtitle">Thank you for your interest in contributing to Palimpsest, a benchmark of how AI agents track decisions that change over long, multi-session projects. This page explains how we credit contributions.</p>
+</header>
+
+<main class="pl-policy">
+
+  <section class="pl-section" id="record">
+    <h2><i class="fas fa-clipboard-list" aria-hidden="true"></i>What we record</h2>
+    <p>For each person, we record:</p>
+    <ul>
+      <li><strong>Accepted cases.</strong> A case counts once it has been independently checked and accepted, not merely submitted.</li>
+      <li><strong>Verified questions.</strong> The questions in those cases that were verified independently.</li>
+      <li><strong>Independent reviews</strong> of other people's cases, which count whatever the outcome.</li>
+      <li><strong>Other contributions</strong> to design, sources, adjudication, methods, analysis and writing.</li>
+    </ul>
+  </section>
+
+  <section class="pl-section" id="coauthorship">
+    <h2><i class="fas fa-user-friends" aria-hidden="true"></i>Co-authorship</h2>
+    <p>Co-authorship is a genuine opportunity for contributors who make a substantial scientific contribution. Every author must:</p>
+    <ol class="pl-criteria">
+      <li>contribute substantially to the design, data, analysis or interpretation;<span class="note">Building and independently checking cases can satisfy this.</span></li>
+      <li>help draft the paper or revise it critically;</li>
+      <li>approve the final version; and</li>
+      <li>accept accountability for the work.</li>
+    </ol>
+    <p>Co-authors take part in writing and revising the paper. No fixed number of cases guarantees authorship. We agree invitations and author order early, because the venue fixes the author list before the paper deadline.</p>
+  </section>
+
+  <section class="pl-section" id="acknowledgement">
+    <h2><i class="fas fa-hands-helping" aria-hidden="true"></i>Acknowledgement</h2>
+    <p>Contributors whose work we use but who are not authors are acknowledged, with their consent, together with a description of their role (for example “data curation” or “validation”). You can choose to be named or not.</p>
+  </section>
+
+  <section class="pl-section" id="effort">
+    <h2><i class="fas fa-clock" aria-hidden="true"></i>Effort</h2>
+    <p>We discuss the expected time with you individually before you commit. The figures we share are guides, not requirements. If you tell us roughly how long your work took, that helps us plan, but it is optional.</p>
+  </section>
+
+  <section class="pl-section" id="material">
+    <h2><i class="fas fa-database" aria-hidden="true"></i>Your material and the dataset</h2>
+    <p>We plan to release the benchmark publicly. Before you contribute genuine material, you receive a short contributor agreement explaining:</p>
+    <ul>
+      <li>how your cases are stored;</li>
+      <li>the licence they will be released under;</li>
+      <li>how you are attributed;</li>
+      <li>how you can withdraw before your history is locked.</li>
+    </ul>
+    <div class="pl-callout warn"><p>Use only invented or cleared material, never personal, confidential or restricted information.</p></div>
+  </section>
+
+  <div class="pl-callout info" style="margin-top: 3rem;">
+    <p><strong>Questions?</strong> Contact Verneri Sirva at <a href="mailto:verneri.m.sirva@utu.fi">verneri.m.sirva@utu.fi</a>.</p>
+  </div>
+
+  <p class="pl-back"><a href="./"><i class="fas fa-arrow-left" style="margin-right: 0.4rem;"></i>Read the Palimpsest contributor guide</a></p>
+
+</main>
+
+<footer class="footer">
+  <div>&copy; 2026 Omni Language AI Research.</div>
+  <div class="footer-logo-container">
+    <a href="https://turkunlp.org" target="_blank"><img src="../images/logos/turkunlp.png" alt="TurkuNLP" class="footer-logo" title="TurkuNLP"></a>
+    <a href="https://www.ellisinstitute.fi" target="_blank"><img src="../images/logos/ellis-logo_horizontal_black_2023-FINLAND.png" alt="ELLIS Institute Finland" class="footer-logo" title="ELLIS Institute Finland"></a>
+    <a href="https://www.utu.fi/en" target="_blank"><img src="../images/logos/UTU_logo_EN_RGB.png" alt="University of Turku" class="footer-logo" title="University of Turku"></a>
+  </div>
+  <a href="https://github.com/OLAResearch" style="color: inherit; font-size: 1.5rem; transition: var(--transition-smooth);"><i class="fab fa-github"></i></a>
+</footer>
+
+<script src="../static/js/main.js"></script>
+
+</body>
+</html>
