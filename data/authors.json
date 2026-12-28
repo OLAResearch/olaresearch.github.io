@@ -1,0 +1,93 @@
+{
+  "_comment": "Author database for paper pages. 'homepage' is the link used on author names (null = unlinked). 'source': personal | institutional | scholar | publications. Add fields such as 'scholar', 'orcid' or 'github' as needed; scripts/update_paper_headers.py reads 'homepage'.",
+  "authors": {
+    "Pinzhen Chen": {
+      "homepage": "https://pinzhenchen.github.io/",
+      "source": "personal"
+    },
+    "Barry Haddow": {
+      "homepage": "https://aclanthology.org/people/barry-haddow",
+      "source": "publications"
+    },
+    "Shaoxiong Ji": {
+      "homepage": "https://olaresearch.org/jis/",
+      "source": "personal"
+    },
+    "Mingyuan Li": {
+      "homepage": "https://www.utu.fi/en/people/mingyuan-li",
+      "source": "institutional"
+    },
+    "Zihao Li": {
+      "homepage": "http://zihao.cool",
+      "source": "personal"
+    },
+    "Peiqin Lin": {
+      "homepage": "https://lpq29743.github.io",
+      "source": "personal"
+    },
+    "Yihong Liu": {
+      "homepage": "https://yihongl1u.github.io/",
+      "source": "personal"
+    },
+    "Hengyu Luo": {
+      "homepage": "https://researchportal.helsinki.fi/en/persons/hengyu-luo",
+      "source": "institutional"
+    },
+    "Zhibo Man": {
+      "homepage": "https://www.utu.fi/en/people/zhibo-man",
+      "source": "institutional"
+    },
+    "Hans Moen": {
+      "homepage": "https://www.aalto.fi/en/people/hans-moen",
+      "source": "institutional"
+    },
+    "Dayyán O'Brien": {
+      "homepage": "https://dayyan.io/",
+      "source": "personal"
+    },
+    "Jaakko Paavola": {
+      "homepage": null,
+      "source": null
+    },
+    "Renhao Pei": {
+      "homepage": "https://www.utu.fi/en/people/renhao-pei",
+      "source": "institutional"
+    },
+    "Sampo Pyysalo": {
+      "homepage": "https://www.utu.fi/en/people/sampo-pyysalo",
+      "source": "institutional"
+    },
+    "Hinrich Schütze": {
+      "homepage": "https://www.cis.lmu.de/schuetze/",
+      "source": "institutional"
+    },
+    "Jörg Tiedemann": {
+      "homepage": "https://blogs.helsinki.fi/tiedeman/",
+      "source": "personal"
+    },
+    "Naveen Vakada": {
+      "homepage": "https://scholar.google.com/citations?user=8oHYRMcAAAAJ&hl=en",
+      "source": "scholar"
+    },
+    "Xu Wang": {
+      "homepage": "https://profiles.uts.edu.au/Xu.Wang",
+      "source": "institutional"
+    },
+    "Yicong Wu": {
+      "homepage": "https://www.utu.fi/fi/ihmiset/yicong-wu",
+      "source": "institutional"
+    },
+    "Guangsheng Yu": {
+      "homepage": "https://profiles.uts.edu.au/Guangsheng.Yu",
+      "source": "institutional"
+    },
+    "Haonan Zhang": {
+      "homepage": null,
+      "source": null
+    },
+    "Juyuan Zhang": {
+      "homepage": null,
+      "source": null
+    }
+  }
+}

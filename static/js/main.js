@@ -97,7 +97,8 @@ function runPageScripts() {
 
 /* Modern UX View Transitions SPA Router */
 const handleNavigation = async (url, hash = '') => {
-  if (!document.startViewTransition) {
+  // file:// previews cannot fetch pages, so let the browser navigate normally.
+  if (!document.startViewTransition || window.location.protocol === 'file:') {
     window.location.href = url + hash;
     return;
   }
@@ -148,6 +149,7 @@ document.addEventListener('click', (e) => {
       
       // Check if it is same-origin, not a download link, and doesn't have target="_blank"
       if (
+        window.location.protocol !== 'file:' &&
         urlObj.origin === window.location.origin &&
         !link.hasAttribute('download') &&
         link.getAttribute('target') !== '_blank'
@@ -199,7 +201,7 @@ window.addEventListener('popstate', () => {
 });
 
 /* Publications Page Functionality (Persists across SPA navigations)
-   These live here, not in publications.html: the router swaps pages in with
+   These live here, not in publications/index.html: the router swaps pages in with
    innerHTML, which never runs a page's own <script> blocks, so a function
    defined inline there would be missing after an in-site navigation. */
 

@@ -28,6 +28,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Regenerate the paper-page headers and publications/index.html from
+      # data/*.json and publications/*.bib (see scripts/README.md)
+      - name: Generate pages
+        run: python3 scripts/update_site.py
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

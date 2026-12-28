@@ -1,0 +1,361 @@
+{
+  "_comment": "Header data for paper pages (<dir>/index.html). Affiliation numbers are 1-based indexes into 'affiliations'; they render as symbols (see scripts/update_paper_headers.py). 'venue' is the whole venue line (e.g. 'ICLR 2027', 'arXiv 2026'). Author links come from data/authors.json. Run: python3 scripts/update_paper_headers.py",
+  "papers": {
+    "LingReason": {
+      "affiliations": [
+        "ELLIS Institute Finland",
+        "University of Turku",
+        "Center for Information and Language Processing, LMU Munich",
+        "Munich Center for Machine Learning (MCML)"
+      ],
+      "authors": [
+        {
+          "name": "Renhao Pei",
+          "affiliations": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Yihong Liu",
+          "affiliations": [
+            3,
+            4
+          ]
+        },
+        {
+          "name": "Sampo Pyysalo",
+          "affiliations": [
+            2
+          ]
+        },
+        {
+          "name": "Hinrich Schütze",
+          "affiliations": [
+            3,
+            4
+          ]
+        },
+        {
+          "name": "Shaoxiong Ji",
+          "affiliations": [
+            1,
+            2
+          ]
+        }
+      ],
+      "venue": "EMNLP 2026 Findings"
+    },
+    "MemoryATHENA": {
+      "affiliations": [
+        "ELLIS Institute Finland",
+        "University of Turku",
+        "University of Technology Sydney",
+        "University of Science and Technology of China",
+        "Shanghai Jiao Tong University"
+      ],
+      "authors": [
+        {
+          "name": "Mingyuan Li",
+          "affiliations": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Guangsheng Yu",
+          "affiliations": [
+            3
+          ]
+        },
+        {
+          "name": "Juyuan Zhang",
+          "affiliations": [
+            4
+          ]
+        },
+        {
+          "name": "Xu Wang",
+          "affiliations": [
+            3
+          ]
+        },
+        {
+          "name": "Zhibo Man",
+          "affiliations": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Haonan Zhang",
+          "affiliations": [
+            5
+          ]
+        },
+        {
+          "name": "Shaoxiong Ji",
+          "affiliations": [
+            1,
+            2
+          ]
+        }
+      ],
+      "venue": "ICLR 2027"
+    },
+    "LabelFreeSteering": {
+      "affiliations": [
+        "ELLIS Institute Finland",
+        "University of Turku"
+      ],
+      "authors": [
+        {
+          "name": "Naveen Vakada",
+          "affiliations": [
+            2
+          ]
+        },
+        {
+          "name": "Mingyuan Li",
+          "affiliations": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Shaoxiong Ji",
+          "affiliations": [
+            1,
+            2
+          ]
+        }
+      ],
+      "venue": "arXiv 2026"
+    },
+    "MaLA": {
+      "affiliations": [
+        "ELLIS Institute Finland",
+        "University of Turku",
+        "University of Helsinki",
+        "LMU Munich",
+        "Munich Center for Machine Learning (MCML)",
+        "Queen's University Belfast",
+        "University of Edinburgh"
+      ],
+      "authors": [
+        {
+          "name": "Shaoxiong Ji",
+          "affiliations": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Zihao Li",
+          "affiliations": [
+            3
+          ]
+        },
+        {
+          "name": "Jaakko Paavola",
+          "affiliations": [
+            3
+          ]
+        },
+        {
+          "name": "Peiqin Lin",
+          "affiliations": [
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Pinzhen Chen",
+          "affiliations": [
+            6
+          ]
+        },
+        {
+          "name": "Dayyán O'Brien",
+          "affiliations": [
+            7
+          ]
+        },
+        {
+          "name": "Hengyu Luo",
+          "affiliations": [
+            3
+          ]
+        },
+        {
+          "name": "Hinrich Schütze",
+          "affiliations": [
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Jörg Tiedemann",
+          "affiliations": [
+            3
+          ]
+        },
+        {
+          "name": "Barry Haddow",
+          "affiliations": [
+            7
+          ]
+        }
+      ],
+      "venue": "COLM 2026"
+    },
+    "STAGER": {
+      "affiliations": [
+        "ELLIS Institute Finland",
+        "University of Turku",
+        "Aalborg University"
+      ],
+      "authors": [
+        {
+          "name": "Yicong Wu",
+          "affiliations": [
+            2
+          ]
+        },
+        {
+          "name": "Mingyuan Li",
+          "affiliations": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Hans Moen",
+          "affiliations": [
+            3
+          ]
+        },
+        {
+          "name": "Shaoxiong Ji",
+          "affiliations": [
+            1,
+            2
+          ]
+        }
+      ],
+      "venue": "arXiv 2026"
+    },
+    "XMemTransfer": {
+      "affiliations": [
+        "ELLIS Institute Finland",
+        "University of Turku",
+        "University of Technology Sydney"
+      ],
+      "authors": [
+        {
+          "name": "Mingyuan Li",
+          "affiliations": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Guangsheng Yu",
+          "affiliations": [
+            3
+          ]
+        },
+        {
+          "name": "Xu Wang",
+          "affiliations": [
+            3
+          ]
+        },
+        {
+          "name": "Shaoxiong Ji",
+          "affiliations": [
+            1,
+            2
+          ],
+          "corresponding": true
+        }
+      ],
+      "note": "Corresponding to shaoxiong.ji@utu.fi",
+      "venue": "NeurIPS 2026"
+    },
+    "EMMA-500-Gen2": {
+      "affiliations": [
+        "ELLIS Institute Finland",
+        "University of Turku",
+        "University of Helsinki"
+      ],
+      "authors": [
+        {
+          "name": "Shaoxiong Ji",
+          "affiliations": [
+            1,
+            2
+          ],
+          "corresponding": true
+        },
+        {
+          "name": "Zihao Li",
+          "affiliations": [
+            3
+          ]
+        },
+        {
+          "name": "Jaakko Paavola",
+          "affiliations": [
+            3
+          ]
+        },
+        {
+          "name": "Hengyu Luo",
+          "affiliations": [
+            3
+          ]
+        },
+        {
+          "name": "Jörg Tiedemann",
+          "affiliations": [
+            1,
+            3
+          ]
+        }
+      ],
+      "note": "Corresponding to shaoxiong.ji@utu.fi",
+      "venue": "ACL 2026 Findings"
+    },
+    "TTS4MT": {
+      "affiliations": [
+        "University of Helsinki",
+        "ELLIS Institute Finland",
+        "University of Turku"
+      ],
+      "authors": [
+        {
+          "name": "Zihao Li",
+          "affiliations": [
+            1
+          ]
+        },
+        {
+          "name": "Shaoxiong Ji",
+          "affiliations": [
+            2,
+            3,
+            1
+          ]
+        },
+        {
+          "name": "Jörg Tiedemann",
+          "affiliations": [
+            1
+          ]
+        }
+      ],
+      "venue": "EACL 2026"
+    }
+  }
+}

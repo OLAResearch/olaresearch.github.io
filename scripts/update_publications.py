@@ -1,13 +1,24 @@
 #!/usr/bin/env python3
 """
 Publications Page Generator for OLAResearch website.
-Parses BibTeX files from the publications repository and generates `publications.html`.
+Parses the BibTeX files in `publications/` and generates `publications/index.html`.
 """
 
+import html
+import json
 import re
 import os
 import sys
 import unicodedata
+
+# Author database shared with update_paper_headers.py: names map to
+# {"homepage": url-or-null, ...}. Authors with a homepage are linked.
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repository root
+AUTHORS_FILE = os.path.join(ROOT, "data", "authors.json")
+OUTPUT_FILE = os.path.join(ROOT, "publications", "index.html")  # served at /publications/
+
+# Links into this site open in the same tab.
+SITE_PREFIXES = ("https://olaresearch.org/", "https://www.olaresearch.org/", "/", "./")
 
 # Define members of the research group to highlight in the author list
 GROUP_MEMBERS = {
@@ -198,13 +209,39 @@ def is_group_member(name):
     target = clean_name_for_compare(name)
     return any(target == clean_name_for_compare(member) for member in GROUP_MEMBERS)
 
+def load_author_links(path=AUTHORS_FILE):
+    """Map normalized author names to homepage URLs from data/authors.json."""
+    if not os.path.exists(path):
+        print(f"Warning: {path} not found; authors will not be linked.", file=sys.stderr)
+        return {}
+    with open(path, 'r', encoding='utf-8') as f:
+        authors = json.load(f).get('authors', {})
+    return {
+        clean_name_for_compare(name): info['homepage']
+        for name, info in authors.items()
+        if info and info.get('homepage')
+    }
+
+AUTHOR_LINKS = load_author_links()
+
+def link_author(name):
+    """Wrap an author's name in a link to their homepage, if one is known."""
+    url = AUTHOR_LINKS.get(clean_name_for_compare(name))
+    if not url:
+        return name
+    attrs = f'href="{html.escape(url)}"'
+    if not url.startswith(SITE_PREFIXES):
+        attrs += ' target="_blank" rel="noopener"'
+    return f'<a class="author-link" {attrs}>{name}</a>'
+
 def render_author(name):
-    """Render a single author, bolding members of the research group."""
+    """Render a single author, bolding group members and linking known homepages."""
     if name == ET_AL:
         return '<em>et al.</em>'
+    rendered = link_author(name)
     if is_group_member(name):
-        return f"<strong>{name}</strong>"
-    return name
+        return f"<strong>{rendered}</strong>"
+    return rendered
 
 def join_authors(parts):
     """Join rendered author names with natural-language punctuation."""
@@ -281,7 +318,7 @@ def format_author_list(authors, key=None):
     )
 
 def build_publications_page(publications_dir, output_path):
-    """Scan publications_dir for .bib files, parse them, and write publications.html."""
+    """Scan publications_dir for .bib files, parse them, and write the publications page."""
     print(f"Scanning for .bib files in: {publications_dir}")
     
     if not os.path.isdir(publications_dir):
@@ -428,7 +465,7 @@ def build_publications_page(publications_dir, output_path):
   <meta property="og:title" content="Publications | Omni Language AI Research">
   <meta property="og:description" content="Explore research articles, conference proceedings, and preprints by Omni Language AI Research (OLAResearch).">
   <meta property="og:image" content="https://www.olaresearch.org/images/logos/olaresearch.svg">
-  <meta property="og:url" content="https://www.olaresearch.org/publications.html">
+  <meta property="og:url" content="https://www.olaresearch.org/publications/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OLAResearch">
 
@@ -442,9 +479,9 @@ def build_publications_page(publications_dir, output_path):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Castoro:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-  <script src="./static/js/theme.js"></script>
-  <link rel="stylesheet" href="./static/css/index.css">
-  <link rel="icon" href="./images/logos/olaresearch.svg">
+  <script src="../static/js/theme.js"></script>
+  <link rel="stylesheet" href="../static/css/index.css">
+  <link rel="icon" href="../images/logos/olaresearch.svg">
 
   <style>
     /* Page-Scoped Premium Styles for Publications List */
@@ -557,6 +594,14 @@ def build_publications_page(publications_dir, output_path):
     .publication-authors strong {{
       color: var(--text-primary);
       font-weight: 600;
+    }}
+    .publication-authors .author-link {{
+      color: inherit;
+      text-decoration: none;
+      transition: var(--transition-smooth);
+    }}
+    .publication-authors .author-link:hover {{
+      color: var(--accent-sage);
     }}
     .publication-authors .authors-ellipsis {{
       color: var(--text-secondary);
@@ -699,17 +744,17 @@ def build_publications_page(publications_dir, output_path):
 
   <nav class="navbar" role="navigation">
     <div class="navbar-brand">
-      <a class="navbar-item" href="index.html">
-        <img src="./images/logos/olaresearch.svg" alt="OLAR Home" style="height: 2rem;">
+      <a class="navbar-item" href="../index.html">
+        <img src="../images/logos/olaresearch.svg" alt="OLAR Home" style="height: 2rem;">
       </a>
     </div>
     <div class="navbar-menu">
-      <a class="navbar-item" href="about.html">About</a>
-      <a class="navbar-item" href="index.html#research">Research</a>
-      <a class="navbar-item" href="publications.html" style="color: var(--accent-earth);">Publications</a>
-      <a class="navbar-item" href="index.html#people">People</a>
-      <a class="navbar-item" href="seminar/index.html">Seminars</a>
-      <a class="navbar-item" href="news/index.html">News</a>
+      <a class="navbar-item" href="../about.html">About</a>
+      <a class="navbar-item" href="../index.html#research">Research</a>
+      <a class="navbar-item" href="index.html" style="color: var(--accent-earth);">Publications</a>
+      <a class="navbar-item" href="../index.html#people">People</a>
+      <a class="navbar-item" href="../seminar/index.html">Seminars</a>
+      <a class="navbar-item" href="../news/index.html">News</a>
     </div>
   </nav>
 
@@ -739,14 +784,14 @@ def build_publications_page(publications_dir, output_path):
   <footer class="footer">
     <div>&copy; 2026 Omni Language AI Research.</div>
     <div class="footer-logo-container">
-      <a href="https://turkunlp.org" target="_blank"><img src="images/logos/turkunlp.png" alt="TurkuNLP" class="footer-logo" title="TurkuNLP"></a>
-      <a href="https://www.ellisinstitute.fi" target="_blank"><img src="images/logos/ellis-logo_horizontal_black_2023-FINLAND.png" alt="ELLIS Institute Finland" class="footer-logo" title="ELLIS Institute Finland"></a>
-      <a href="https://www.utu.fi/en" target="_blank"><img src="images/logos/UTU_logo_EN_RGB.png" alt="University of Turku" class="footer-logo" title="University of Turku"></a>
+      <a href="https://turkunlp.org" target="_blank"><img src="../images/logos/turkunlp.png" alt="TurkuNLP" class="footer-logo" title="TurkuNLP"></a>
+      <a href="https://www.ellisinstitute.fi" target="_blank"><img src="../images/logos/ellis-logo_horizontal_black_2023-FINLAND.png" alt="ELLIS Institute Finland" class="footer-logo" title="ELLIS Institute Finland"></a>
+      <a href="https://www.utu.fi/en" target="_blank"><img src="../images/logos/UTU_logo_EN_RGB.png" alt="University of Turku" class="footer-logo" title="University of Turku"></a>
     </div>
     <a href="https://github.com/OLAResearch" style="color: inherit; font-size: 1.5rem; transition: var(--transition-smooth);"><i class="fab fa-github"></i></a>
   </footer>
 
-  <script src="./static/js/main.js"></script>
+  <script src="../static/js/main.js"></script>
 </body>
 </html>"""
     
@@ -756,10 +801,11 @@ def build_publications_page(publications_dir, output_path):
     print(f"Successfully generated: {output_path}")
 
 if __name__ == '__main__':
-    # Default path is side-by-side cloned directory '../publications'
-    pub_dir = './publications'
+    # BibTeX files are read from <repo>/publications unless a folder is given.
+    # The page is always written to <repo>/publications/index.html.
+    pub_dir = os.path.join(ROOT, 'publications')
     if len(sys.argv) > 1:
-        pub_dir = sys.argv[1]
-            
-    out_path = 'publications.html'
+        pub_dir = os.path.abspath(sys.argv[1])
+
+    out_path = OUTPUT_FILE
     build_publications_page(pub_dir, out_path)

@@ -1,1 +1,7 @@
 .DS_Store
+
+# Generated on every deploy by scripts/update_site.py (see scripts/README.md)
+publications/index.html
+
+# Python bytecode
+__pycache__/
