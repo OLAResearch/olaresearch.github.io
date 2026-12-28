@@ -24,6 +24,9 @@ Advancing automated mental health analysis through domain-specific LLMs, emotion
 ### [Mnemosyne: Memory for LLMs and Agents](https://www.olaresearch.org/Mnemosyne/)
 Two parts: Anamnesis, native model memory (portable, frozen memory reused across models via target-side readers, and adaptive routing between retrieved and generated memories; see XMemTransfer and MemoryAthena), and Memory Palace, memory mechanisms for LLM agents.
 
+### [MemSlot: One Library for Parametric LLM Memory](https://www.olaresearch.org/MemSlot/)
+In development, part of Mnemosyne: a Python library and sharing format that gives six families of parametric LLM memory one interface, so a memory can be trained once, shared, and attached to every model it fits. Not yet released.
+
 ### [Multilingual NLP](https://www.olaresearch.org/MultilingualNLP/)
 Multilingual NLP for low-resource languages, ensuring global applicability of language technology.
 
