@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description" content="MemSlot: a Python library and sharing format, in development, for parametric LLM memory. Train a memory once, share it, and attach it to every model it fits.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta property="og:title" content="MemSlot: One Library for Parametric LLM Memory">
+  <meta property="og:description" content="One small interface for six families of parametric LLM memory. In development at OLAResearch.">
+  <meta property="og:url" content="https://www.olaresearch.org/MemSlot/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OLA Research">
+  <title>MemSlot: One Library for Parametric LLM Memory | Omni Language AI Research</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Castoro:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  <script src="../static/js/theme.js"></script>
+  <link rel="stylesheet" href="../static/css/index.css">
+  <link rel="icon" href="../images/logos/olaresearch.svg">
+  <style>
+    @media (max-width: 768px) {
+      .navbar-menu {
+        display: flex !important;
+        gap: 1.5rem;
+      }
+    }
+
+    /* Page-specific components; shared styles come from static/css/index.css */
+    .ms-page .narrative-section > h2 { text-align: left; }
+    .ms-page .narrative-section > p { max-width: 46rem; color: var(--text-secondary); }
+    .ms-page main a:not(.btn-secondary):not(.cta-button) { color: var(--text-primary); text-decoration: underline; text-decoration-color: var(--link-rule); text-underline-offset: 0.2em; }
+
+    /* Design: one required part, four optional slots */
+    .ms-parts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem; margin: 2.5rem 0 0; }
+    .ms-state, .ms-slot { display: flex; flex-direction: column; gap: 0.4rem; padding: 1.5rem; border-radius: 8px; }
+    .ms-state { justify-content: center; border: 1px solid var(--accent-earth); background: var(--surface-color); }
+    .ms-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+    .ms-slot { border: 1px dashed var(--accent-sage); }
+    .ms-parts strong { color: var(--text-primary); font-family: var(--font-serif); font-size: 1.2rem; font-weight: 400; }
+    .ms-state strong { font-size: 1.6rem; }
+    .ms-parts span { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.5; }
+    .ms-parts em { color: var(--text-secondary); font-size: 0.8rem; font-style: normal; font-weight: 600; }
+
+    .ms-code { margin: 2rem 0 0; padding: 1.5rem; overflow-x: auto; border: 1px solid var(--border-color); border-radius: 8px; background: var(--code-bg); font-size: 0.88rem; line-height: 1.7; }
+    .ms-code code { padding: 0; background: transparent; color: var(--text-primary); font-family: ui-monospace, Menlo, Consolas, monospace; }
+
+    .ms-table { margin: 2rem 0 0; overflow-x: auto; border: 1px solid var(--border-color); border-radius: 8px; background: var(--surface-color); }
+    .ms-table table { width: 100%; min-width: 820px; border-collapse: collapse; font-size: 0.92rem; }
+    .ms-table th, .ms-table td { padding: 0.95rem 1rem; border-bottom: 1px solid var(--border-color); color: var(--text-secondary); text-align: left; vertical-align: top; }
+    .ms-table thead th { background: var(--table-head-bg); font-size: 0.82rem; font-weight: 600; }
+    .ms-table tbody th { color: var(--text-primary); font-family: var(--font-serif); font-size: 1.02rem; font-weight: 400; }
+    .ms-table tbody tr:last-child > * { border-bottom: 0; }
+    .ms-table td:last-child { white-space: nowrap; }
+
+    @media (max-width: 768px) {
+      .ms-parts { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .ms-slots { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-5LHSMW4F3Y"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-5LHSMW4F3Y');
+  </script>
+</head>
+<body>
+
+<nav class="navbar" role="navigation">
+  <div class="navbar-brand">
+    <a class="navbar-item" href="../index.html">
+      <img src="../images/logos/olaresearch.svg" alt="OLAR Home" style="height: 2rem;">
+    </a>
+  </div>
+  <div class="navbar-menu">
+    <a class="navbar-item" href="../Mnemosyne/" style="display: flex; align-items: center; gap: 0.5rem; font-weight: 500;"><i class="fas fa-arrow-left"></i> Back to Mnemosyne</a>
+  </div>
+</nav>
+
+<div class="ms-page">
+
+<header class="project-hero">
+  <div class="status-badge">In Development</div>
+  <h1 class="title is-1 paper-title-small">MemSlot: One Library for Parametric LLM Memory</h1>
+  <p class="subtitle">Train a memory once, share it, and attach it to every model it fits.</p>
+  <p style="margin-top: 2rem;">
+    <a href="https://discord.gg/gWV8gN86YE" target="_blank" rel="noopener" class="cta-button cta-discord">
+      <i class="fab fa-discord" style="margin-right: 0.5rem;"></i> Join our Discord Server
+    </a>
+  </p>
+</header>
+
+<main class="container" style="padding: 4vw;">
+
+  <section class="narrative-section" id="overview">
+    <h2 class="title is-2">Why MemSlot</h2>
+    <p>Parametric memory is knowledge held in trained or updated numbers, kept apart from a language model&rsquo;s ordinary weights. Methods for it are usually released as separate research code, each with its own format and loading steps, so comparing two methods, combining them or reusing someone else&rsquo;s trained memory means rewriting code.</p>
+    <p>MemSlot is a Python library and sharing format we are building to give six families of memory one small interface. It covers memory modules that sit in or beside a model. Editing the model&rsquo;s own weights, text notes, vector databases and agent memory managers are out of scope.</p>
+  </section>
+
+  <section class="narrative-section" id="design">
+    <h2 class="title is-2">One required part, four optional ones</h2>
+    <p>Only the memory state is required. Each method declares which other parts it has, so a method without a reader needs no workaround.</p>
+    <div class="ms-parts">
+      <div class="ms-state"><strong>Memory state</strong><span>Holds the knowledge: a cache, a table, tokens or a model</span><em>Required</em></div>
+      <ul class="ms-slots">
+        <li class="ms-slot"><strong>Addressing</strong><span>Finds the right entry, for example by hashing tokens</span><em>Optional</em></li>
+        <li class="ms-slot"><strong>Reader</strong><span>Turns stored entries into something the model can use</span><em>Optional</em></li>
+        <li class="ms-slot"><strong>Writer</strong><span>Updates the memory after training</span><em>Optional</em></li>
+        <li class="ms-slot"><strong>Router</strong><span>Chooses or mixes several memories</span><em>Optional</em></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="narrative-section" id="interface">
+    <h2 class="title is-2">The planned interface</h2>
+    <p>Every method supports attach, detach, save and load. Methods with a writer also support update. The library is not released yet, and these calls may change.</p>
+    <pre class="ms-code" tabindex="0" aria-label="Example of the planned Python interface"><code>from memslot import Memory
+
+memory = Memory.from_pretrained("your-org/medical-engram")
+memory.check(model)       # stops if the memory does not fit
+memory.attach(model)
+memory.update(new_text)   # only for methods with a writer
+memory.detach(model)</code></pre>
+  </section>
+
+  <section class="narrative-section" id="families">
+    <h2 class="title is-2">Six memory families</h2>
+    <p>The first public version, v0.1, is planned to cover four families. The other two follow later.</p>
+    <div class="ms-table" tabindex="0" role="region" aria-label="Memory families"><table>
+        <thead><tr><th scope="col">Family</th><th scope="col">Memory state</th><th scope="col">Reader</th><th scope="col">Written</th><th scope="col">Example methods</th><th scope="col">Planned for</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Trained caches</th><td>Key-value cache</td><td>None</td><td>In training</td><td><a href="https://arxiv.org/abs/2506.06266" target="_blank" rel="noopener">Cartridges</a></td><td>v0.1</td></tr>
+          <tr><th scope="row">Lookup tables</th><td>Hashed table</td><td>Separate</td><td>In training</td><td><a href="https://arxiv.org/abs/2601.07372" target="_blank" rel="noopener">Engram</a>, <a href="../XMemTransfer/">XMemTransfer</a>, <a href="../MemoryATHENA/">MemoryAthena</a></td><td>v0.1</td></tr>
+          <tr><th scope="row">Latent memory</th><td>Latent tokens and their encoder</td><td>Varies</td><td>When text is encoded</td><td><a href="https://github.com/snap-stanford/memorilla" target="_blank" rel="noopener">Memorilla</a>, <a href="https://github.com/ulab-uiuc/ElasticMem" target="_blank" rel="noopener">ElasticMem</a></td><td>v0.1</td></tr>
+          <tr><th scope="row">Test-time memory</th><td>Weights or tokens that keep changing</td><td>Built in</td><td>During use</td><td><a href="https://arxiv.org/abs/2501.00663" target="_blank" rel="noopener">Titans</a>, <a href="https://arxiv.org/abs/2402.04624" target="_blank" rel="noopener">MemoryLLM</a></td><td>v0.1</td></tr>
+          <tr><th scope="row">Key-value layers</th><td>Learned keys and values</td><td>Built in</td><td>In training</td><td><a href="https://arxiv.org/abs/1907.05242" target="_blank" rel="noopener">Product-key memory</a>, <a href="https://arxiv.org/abs/2412.09764" target="_blank" rel="noopener">Memory Layers at Scale</a></td><td>Later</td></tr>
+          <tr><th scope="row">Memory as a model</th><td>A separate model</td><td>None</td><td>In training</td><td><a href="https://github.com/arunv3rma/MeMo" target="_blank" rel="noopener">MeMo</a></td><td>Later</td></tr>
+        </tbody>
+    </table></div>
+  </section>
+
+  <section class="narrative-section" id="sharing">
+    <h2 class="title is-2">Sharing a memory</h2>
+    <p>Memories will be stored on the Hugging Face Hub, following the sharing approach established by <a href="https://arxiv.org/abs/2007.07779" target="_blank" rel="noopener">AdapterHub</a>. Each one comes with a card listing its type, parts, training data, licence, tokenizer and test results. The card also states how far the memory can be reused:</p>
+    <div class="objective-grid">
+      <div class="objective-card"><h4>One model</h4><p>Works only with the model it was made for.</p></div>
+      <div class="objective-card"><h4>Same architecture</h4><p>Works with models that share the needed structure.</p></div>
+      <div class="objective-card"><h4>Portable</h4><p>Works across models, sometimes after fitting a new reader.</p></div>
+    </div>
+  </section>
+
+  <section class="narrative-section" id="contribute">
+    <h2 class="title is-2">Contributors welcome</h2>
+    <p>MemSlot is at an early stage, so this is a good time to shape it. We would like to hear from you if you have a memory method that should fit the interface, want to help write or test the library, or have a model or task where a reusable memory would help.</p>
+    <p>Come and say hello on Discord, and tell us what you would like to work on.</p>
+    <p style="margin-top: 2rem;">
+    <a href="https://discord.gg/gWV8gN86YE" target="_blank" rel="noopener" class="cta-button cta-discord">
+      <i class="fab fa-discord" style="margin-right: 0.5rem;"></i> Join our Discord Server
+    </a>
+    </p>
+  </section>
+
+  <section class="narrative-section" id="research">
+    <h2 class="title is-2">The research behind it</h2>
+    <p>MemSlot grows out of our work on native model memory in <a href="../Mnemosyne/">Mnemosyne</a>.</p>
+    <div class="publication-list">
+      <div class="publication-item">
+        <div class="publication-info">
+          <span class="venue">NeurIPS 2026</span>
+          <h5>Frozen Memory Is Not Enough: Rethinking External Memory as Extraction</h5>
+          <p style="font-size: 0.9rem; color: var(--text-secondary);">Sharing a memory table across models depends on how well the reader fits the new model.</p>
+        </div>
+        <a href="../XMemTransfer/" class="btn-secondary" style="padding: 0.5rem 1.2rem; font-size: 0.7rem;">Read Paper</a>
+      </div>
+      <div class="publication-item">
+        <div class="publication-info">
+          <span class="venue">ICLR 2027</span>
+          <h5>MemoryAthena: Adaptive Routing over Latent and Generated Memories</h5>
+          <p style="font-size: 0.9rem; color: var(--text-secondary);">A router learns when generated memory should adjust what the table returns.</p>
+        </div>
+        <a href="../MemoryATHENA/" class="btn-secondary" style="padding: 0.5rem 1.2rem; font-size: 0.7rem;">Read Paper</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+</div>
+
+<footer class="footer">
+  <div>&copy; 2026 Omni Language AI Research.</div>
+  <div class="footer-logo-container">
+    <a href="https://turkunlp.org" target="_blank"><img src="../images/logos/turkunlp.png" alt="TurkuNLP" class="footer-logo" title="TurkuNLP"></a>
+    <a href="https://www.ellisinstitute.fi" target="_blank"><img src="../images/logos/ellis-logo_horizontal_black_2023-FINLAND.png" alt="ELLIS Institute Finland" class="footer-logo" title="ELLIS Institute Finland"></a>
+    <a href="https://www.utu.fi/en" target="_blank"><img src="../images/logos/UTU_logo_EN_RGB.png" alt="University of Turku" class="footer-logo" title="University of Turku"></a>
+  </div>
+  <a href="https://github.com/OLAResearch" style="color: inherit; font-size: 1.5rem; transition: var(--transition-smooth);"><i class="fab fa-github"></i></a>
+</footer>
+
+<script src="../static/js/main.js"></script>
+
+</body>
+</html>
